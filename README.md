@@ -1,6 +1,6 @@
 # ridge-walk
 
-The home page of [coltonkawamura.github.io](https://coltonkawamura.github.io/): my family walks a mountain ridge in smooth 16-bit style, past a physics desk and a software desk. Point at a desk and everyone waits; click it and you sit down at its screen. A bar in the corner sets the time of day, starting from your own clock.
+The home page of [coltonkawamura.github.io](https://coltonkawamura.github.io/): my family walks a mountain ridge in smooth 16-bit style, past a physics desk and a software desk. Point at a desk and everyone waits; click it and you sit at it, in a pixel-art room where the things on the desk open its pages: the folder the projects, the notebook the blog posts, the octocat my GitHub, and on the physics desk the diploma my Google Scholar. A bar in the corner sets the time of day, starting from your own clock.
 
 It is one canvas, plain JavaScript and one style sheet. No libraries, no image files, no requests to anywhere else. Every person, tree and letter is drawn from the code in `src/`.
 

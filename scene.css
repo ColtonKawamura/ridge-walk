@@ -8,7 +8,16 @@
 .rw-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #0a1030; touch-action: manipulation; }
 .rw-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1); }
 
-/* a desk's links sit over the stage, unseen but reachable by keyboard and screen reader, until you sit down */
+/* the button that leaves the desk room; it shows only there */
+.rw-hike { position: absolute; top: 10px; right: 10px; z-index: 1; display: none; padding: 6px 11px; border: 1px solid #f4f7ff80; border-radius: 8px; background: #1b2140d9; color: #e9edfb; font: inherit; cursor: pointer; }
+.rw-hike:hover { background: #262e57; }
+.rw-deskview .rw-hike { display: block; }
+/* a quiet hint while you look around a desk room; captions take over once you point at something */
+.rw-hint { position: absolute; left: 50%; bottom: 14px; z-index: 1; display: none; margin: 0; padding: 4px 10px; border-radius: 8px; background: #0b0f24cc; color: #fff4d8; font-size: 13px; pointer-events: none; transform: translateX(-50%); white-space: nowrap; }
+.rw-deskview .rw-hint { display: block; }
+.rw-deskview .rw-frame:has(.rw-canvas:hover) .rw-hint { opacity: 0.75; }
+
+/* a desk's page sits over the stage; until it opens, its links are only there for keyboards and screen readers */
 .rw-desk { position: absolute; inset: 0; margin: 0; display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 3%; padding: 3.5%; background: #0c1124; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
 .rw-desk[data-desk="physics"] { background: #0d1a1c; }
 .rw-desk.on { z-index: 1; opacity: 1; pointer-events: auto; }
@@ -21,9 +30,14 @@
 .rw-note { flex-basis: 100%; color: #a9c0bd; }
 .rw-menu { align-self: center; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-height: 100%; }
 .rw-menu h2 { flex: none; margin: 0 4px; font-size: 19px; }
+/* one page at a time: the tabs choose which list is under the title */
+.rw-tabs { flex: none; display: flex; gap: 6px; margin: 7px 4px 0; }
+.rw-tab { padding: 4px 10px; border: 1px solid #343d6b; border-radius: 8px; background: transparent; color: #a9b4d6; font: inherit; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.rw-tab[aria-pressed="true"] { border-color: #4a5a9c; background: #26305a; color: #ffd95a; }
+.rw-desk[data-page="projects"] .rw-sec[data-sec="posts"], .rw-desk[data-page="posts"] .rw-sec[data-sec="projects"] { display: none; }
 .rw-lists { align-self: stretch; min-height: 0; margin-top: 4px; padding: 0 4px; overflow: auto; overscroll-behavior: contain; }
 .rw-lists.rw-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
-.rw-menu h3 { margin: 12px 0 5px; color: #ffd95a; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.rw-menu h3 { margin: 6px 0 5px; color: #ffd95a; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .rw-menu ul { margin: 0 0 6px; padding: 0; list-style: none; }
 .rw-menu li { position: relative; margin: 0; padding: 7px 0; border-top: 1px solid #ffffff1f; }
 .rw-menu a { display: block; color: #ffffff; font-weight: 600; text-decoration: none; }
@@ -31,13 +45,14 @@
 .rw-menu li:hover a, .rw-menu a:focus-visible { color: #ffd95a; }
 .rw-menu li span { display: -webkit-box; margin-top: 2px; overflow: hidden; color: #a9b4d6; font-size: 12px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .rw-menu time { margin-right: 4px; color: #e9edfb; font-weight: 600; }
-.rw-back { flex: none; margin: 10px 4px 4px; padding: 6px 11px; border: 1px solid #343d6b; border-radius: 8px; background: #1b2140; color: inherit; font: inherit; cursor: pointer; }
+.rw-btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 4px 4px; }
+.rw-back { flex: none; padding: 6px 11px; border: 1px solid #343d6b; border-radius: 8px; background: #1b2140; color: inherit; font: inherit; cursor: pointer; }
 .rw-back:hover { background: #262e57; }
 .rw-on :focus-visible { outline: 2px solid #8ff0d0; outline-offset: 2px; }
 
 /* the time-of-day bar */
 .rw-bar { position: absolute; left: 1.6%; bottom: 2.6%; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 2px solid #f4f7ff; background: #0e1242d9; box-shadow: 0 0 0 2px #1a1238; font-size: 13px; }
-.rw-seated .rw-bar { visibility: hidden; }
+.rw-page .rw-bar { visibility: hidden; }
 .rw-bar canvas { width: 22px; height: 22px; image-rendering: pixelated; }
 .rw-word { min-width: 80px; }
 .rw-light { -webkit-appearance: none; appearance: none; width: clamp(120px, 17vw, 240px); height: 24px; margin: 0; background: none; cursor: pointer; }
@@ -57,9 +72,9 @@
   .rw-frame { width: 100%; }
   .rw-stage { aspect-ratio: auto; height: min(calc(100vh - 176px), 172vw); height: min(calc(100svh - 176px), 172vw); min-height: 340px; }
   .rw-bar { position: static; justify-content: center; margin: 12px 2px 0; }
-  /* the time bar is hidden while you sit, so the desk takes its 52px and the lists get more room */
-  .rw-seated .rw-stage { height: min(calc(100vh - 124px), calc(172vw + 52px)); height: min(calc(100svh - 124px), calc(172vw + 52px)); min-height: 392px; }
-  .rw-seated .rw-bar { display: none; }
+  /* the time bar is hidden while a page is open, so the page takes its 52px and the lists get more room */
+  .rw-page .rw-stage { height: min(calc(100vh - 124px), calc(172vw + 52px)); height: min(calc(100svh - 124px), calc(172vw + 52px)); min-height: 392px; }
+  .rw-page .rw-bar { display: none; }
   .rw-light { flex: 1; width: auto; min-width: 0; }
   .rw-desk { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
   .rw-menu { align-self: start; }

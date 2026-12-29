@@ -11,7 +11,8 @@
 | `src/ridge.js` | The scene: the looping trail, the two stops, who walks where, the boy's branch, the lamps |
 | `src/packing.js` | The grain simulation on the physics screen |
 | `src/board.js` | The task board on the software screen |
-| `src/main.js` | The page: pointing, clicking, sitting down, the time bar, the frame loop |
+| `src/office.js` | The two desk rooms up close: their pixel-art furniture, the animated monitor on each, the things that can be pointed at and their hotspots |
+| `src/main.js` | The page: pointing, clicking, the desk room, the page over it, the time bar, the frame loop |
 | `scene.css` | Styles, all under `.rw-on` |
 | `scene.js` | Built from `src/` by `build.mjs`. Committed, because Pages serves this repo as it is. Never edited by hand |
 | `index.html` | The preview page, marked `noindex`. The page people find is in the site repo |
@@ -24,7 +25,8 @@
 The page supplies plain HTML and `scene.js` upgrades it:
 
 - `#ridge-walk` holds an `h1`, one `<section data-desk="physics|software">` per desk, and a `nav`. A section is an `h2` with the desk's name, then an `h3` and a list of links for each kind of thing on it.
-- Each section becomes the screen you see when you sit down: the `h2` stays at the top, everything after it scrolls, and the script adds the monitor and the "Stand up" button. Its links stay in the document the whole time, so a keyboard or screen reader reaches them; focusing one opens its desk.
+- Clicking a bench opens that desk's room (drawn on the canvas by `src/office.js`). Pointing at a thing in the room (the folder, the notebook, the octocat, the physics desk's diploma) names it; clicking opens its page, or a link in a new tab.
+- A section becomes that desk's page when a thing opens it: the `h2` stays at the top, each `h3` with its list is a switchable page behind the tabs, the lists scroll, and the script adds the monitor and the "Back to desk" and "Back to hike" buttons. The links stay in the document the whole time, so a keyboard or screen reader reaches them; focusing one opens its page.
 - `rw-wait` on `<html>` hides the page while the scene loads. The script removes it whether it succeeds or fails, the script tag's `onerror` removes it if the file is missing, and a timer in the page removes it after 4 seconds.
 - `rw-on` on `#ridge-walk` means the scene is running. Without it no style in `scene.css` applies.
 
@@ -35,12 +37,12 @@ The page supplies plain HTML and `scene.js` upgrades it:
 3. `ridge.draw` draws the trail, desks and people to a separate layer. That layer is multiplied by a light map (ambient colour plus the lamps and screens), so night falls on people but not on the sky.
 4. The lamps glow on top, then the near bushes, then the name and the caption.
 
-While a desk is open only its own screen is drawn.
+At a desk room the same lighting applies to the room; the family waits on the ridge behind it. While a page is open over the desk only its own screen is drawn.
 
 ## Units
 
 - The picture is 384 x 216 art pixels. The canvas is a whole number of times larger (`S`, 2 to 6), so art pixels stay square while things move in steps smaller than one.
-- A tall screen shows a slice of the 384 (`view.x`, `view.w`), centred on the family, who then walk closer together.
+- A tall screen shows a slice of the 384 (`view.x`, `view.w`), centred on the family (who then walk closer together) or, at a desk, on the desk's things (art x 133–251: the folder, monitor, notebook and octocat all stay in view).
 
 ## Rules the code keeps
 
@@ -48,6 +50,7 @@ While a desk is open only its own screen is drawn.
 - **Large backdrops are recoloured, not redrawn.** `indexed()` keeps a palette number per pixel; `tint()` swaps the palette. That is what keeps the time bar smooth.
 - **The grains settle a few steps per frame** while the family walks, so opening the physics desk does not freeze the page.
 - **People are drawn after the highlight**, so it never covers a face.
+- **State:** `st.open` is the desk you are at (null on the ridge); `st.page` is the list open over it (`projects`, `posts`, or null while looking at the room). Escape clears `st.page` first, then `st.open`. Hotspots for a room live in `makeOffice(kind).hot`, in art pixels.
 
 ## Deploy
 

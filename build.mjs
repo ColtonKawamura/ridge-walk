@@ -3,7 +3,7 @@
 //   node build.mjs --check  fail if scene.js does not match src/
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const ORDER = ['engine', 'light', 'people', 'world', 'ridge', 'packing', 'board', 'main'];
+const ORDER = ['engine', 'light', 'people', 'world', 'ridge', 'packing', 'board', 'office', 'main'];
 const at = (path) => new URL(path, import.meta.url);
 const body = ORDER.map((name) => readFileSync(at(`src/${name}.js`), 'utf8').trimEnd()).join('\n\n');
 // Whatever goes wrong in the scene, the page underneath must show at once: catch it all, then stop hiding the page.

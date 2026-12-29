@@ -16,7 +16,9 @@ Status: draft until the maintainer confirms it.
 | R8 | It works on a phone, upright and on its side, with one tap to open a desk and no sideways scrolling. | Approved plan, 2026-12-29 | The `android` and `iphone` test projects; "a phone on its side" |
 | R9 | Visitors who ask their system for less motion get a still picture. | Proposed by the agent, not yet confirmed | "nothing moves for visitors who ask for less motion" |
 | R10 | No runtime dependencies and no requests to other sites. | Proposed by the agent, not yet confirmed | Review; `package.json` has test tools only |
-| R11 | Sitting down at a desk shows two sections you can scroll through: that subject's projects, then its blog posts. | Colton, 2026-12-29 | "each desk lists projects and blog posts" |
+| R11 | Clicking a bench opens a pixel-art room of that desk, not a page. On the desk, pointing at a thing names it and clicking it opens its page: the folder of papers for that subject's projects, the notebook for its blog posts, one list at a time with tabs to switch. | Colton, 2026-12-29 (chat), changing the earlier list-first behaviour | "a … bench opens its desk room…", "each desk page switches between projects and blog posts" |
+| R13 | The octocat figure on both desks opens my GitHub in a new tab; the framed diploma on the physics desk opens my Google Scholar in a new tab. | Colton, 2026-12-29 | "the octocat and the diploma open GitHub and Google Scholar in a new tab" |
+| R14 | The ways out read "Back to desk" (from a page) and "Back to hike" (from the desk room or the page). Escape steps back one level at a time. | Colton, 2026-12-29: "instead of 'stand up' make 'back to hike'" | "Escape steps back one level at a time" |
 | R12 | Pointing at the family shows "FAMILY" and "Father of three amazing kids and proud husband of a wonderful wife." | Colton, 2026-12-29 | By eye |
 
 ## Not goals

@@ -16,6 +16,7 @@ const start = async (page, url = PAGE) => {
   await expect(page.locator('#ridge-walk')).toHaveClass(/rw-on/);
 };
 const open = (page) => page.evaluate(() => window.ridgeWalk.st.open);
+const pageOpen = (page) => page.evaluate(() => window.ridgeWalk.st.page);
 /* bring a stop on screen and return where a visitor would point at it */
 const stop = async (page, kind) => {
   /* two frames, so the scene has been redrawn there before anyone asks where the stop is */
@@ -28,6 +29,18 @@ const stop = async (page, kind) => {
     const { ridge, cam, view } = window.ridgeWalk, h = ridge.hot.find((q) => q.k === k), r = document.querySelector('.rw-stage').getBoundingClientRect();
     return { x: r.left + (h.mx - cam.x - view.x) / view.w * r.width, y: r.top + (h.my - cam.y) / 216 * r.height };
   }, kind);
+};
+/* where a thing on a desk room is on screen: 'projects', 'posts', 'github', or 'scholar' on the physics desk */
+const thing = (page, kind, k) => page.evaluate(([kind, k]) => {
+  const { view, offices } = window.ridgeWalk, o = offices[kind].hot.find((h) => h.k === k), r = document.querySelector('.rw-stage').getBoundingClientRect();
+  return { x: r.left + (o.x + o.w / 2 - view.x) / view.w * r.width, y: r.top + (o.y + o.h / 2) / 216 * r.height };
+}, [kind, k]);
+/* from the ridge: click (or tap) a bench and wait for its desk room */
+const enter = async (page, kind, tap) => {
+  const p = await stop(page, kind);
+  await (tap ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
+  await expect.poll(() => open(page)).toBe(kind);
+  await expect(page.locator('.rw-frame')).toHaveClass(/rw-deskview/);
 };
 /* how far each person moves sideways over a stretch of time, in art pixels */
 const drift = (page, ms) => page.evaluate((time) => new Promise((done) => {
@@ -49,42 +62,88 @@ test('the scene starts cleanly and fits the screen', async ({ page }) => {
 });
 
 for (const kind of DESKS) {
-  test(`one click or tap opens the ${kind} desk, and it closes again`, async ({ page, hasTouch }) => {
+  test(`a ${kind} bench opens its desk room, and a thing on the desk opens its page`, async ({ page, hasTouch }) => {
     await start(page);
-    const p = await stop(page, kind);
-    await (hasTouch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
-    await expect.poll(() => open(page)).toBe(kind);
+    await enter(page, kind, hasTouch);
+    /* pointing at a thing names it; one click or tap opens its page */
+    if (!hasTouch) {
+      const t = await thing(page, kind, 'projects');
+      await page.mouse.move(t.x - 2, t.y);
+      await page.mouse.move(t.x, t.y);
+      await expect.poll(() => page.evaluate(() => window.ridgeWalk.st.hov && window.ridgeWalk.st.hov.k)).toBe(kind + ':projects');
+    }
+    const t = await thing(page, kind, 'projects');
+    await (hasTouch ? page.touchscreen.tap(t.x, t.y) : page.mouse.click(t.x, t.y));
+    await expect.poll(() => pageOpen(page)).toBe('projects');
     const desk = page.locator(`[data-desk="${kind}"]`);
     await expect(desk.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(desk.getByRole('heading', { level: 3 })).toHaveText('Projects');
     for (const link of await desk.getByRole('link').all()) await expect(link).toHaveAttribute('href', /^(\/|https:\/\/)/);
-    await desk.getByRole('button', { name: /stand up/i }).click();
+    await desk.getByRole('button', { name: /back to hike/i }).click();
     await expect.poll(() => open(page)).toBeNull();
     expect(problems).toEqual([]);
   });
 }
 
-test('each desk lists projects and blog posts, and the way out stays on screen', async ({ page }) => {
+test('the octocat and the diploma open GitHub and Google Scholar in a new tab', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'a desk room is clicked with a mouse');
+  await start(page);
+  await page.evaluate(() => { window.__opened = []; window.open = (...a) => { window.__opened.push(a[0]); return null; }; });
+  const opened = () => page.evaluate(() => window.__opened);
+  for (const kind of DESKS) {
+    await enter(page, kind);
+    const g = await thing(page, kind, 'github'), n0 = (await opened()).length;
+    await page.mouse.click(g.x, g.y);
+    await expect.poll(() => page.evaluate(() => window.__opened.length)).toBe(n0 + 1);
+    expect((await opened())[n0]).toBe('https://github.com/ColtonKawamura');
+    let n = n0 + 1;
+    if (kind === 'physics') {
+      const s = await thing(page, kind, 'scholar');
+      await page.mouse.click(s.x, s.y);
+      await expect.poll(() => page.evaluate(() => window.__opened.length)).toBe(n + 1);
+      expect((await opened())[n]).toMatch(/^https:\/\/scholar\.google\.com\//);
+      n++;
+    }
+    /* clicking the wallpaper does nothing */
+    const r = await page.locator('.rw-stage').boundingBox();
+    await page.mouse.click(r.x + r.width * 0.5, r.y + r.height * 0.04);
+    expect(await pageOpen(page)).toBeNull();
+    expect((await opened()).length).toBe(n);
+    await page.locator('.rw-hike').click();
+    await expect.poll(() => open(page)).toBeNull();
+  }
+});
+
+test('each desk page switches between projects and blog posts, and the ways out stay on screen', async ({ page }) => {
   await start(page);
   for (const kind of DESKS) {
-    const desk = page.locator(`[data-desk="${kind}"]`), out = desk.getByRole('button', { name: /stand up/i });
+    const desk = page.locator(`[data-desk="${kind}"]`);
     await desk.getByRole('link').first().focus();
     await expect.poll(() => open(page)).toBe(kind);
-    await expect(desk.getByRole('heading', { level: 3 })).toHaveText(['Projects', 'Blog posts']);
-    await expect(out).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => pageOpen(page)).toBe('projects');
+    await expect(desk.getByRole('heading', { level: 3 })).toHaveText('Projects');
+    await desk.getByRole('button', { name: 'Blog posts' }).click();
+    await expect(desk.getByRole('heading', { level: 3 })).toHaveText('Blog posts');
+    for (const name of [/back to desk/i, /back to hike/i]) await expect(desk.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
     /* a trial click scrolls to the link and fails if anything covers it */
     for (const link of await desk.getByRole('link').all()) await link.click({ trial: true });
     await desk.locator('.rw-lists').evaluate((e) => e.scrollTo(0, e.scrollHeight));
     await expect(desk.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
     await expect(desk.locator('.rw-lists')).not.toHaveClass(/rw-more/);
-    await expect(out).toBeInViewport({ ratio: 1 });
-    await out.click();
+    await desk.getByRole('button', { name: /back to desk/i }).click();
+    await expect.poll(() => pageOpen(page)).toBeNull();
+    await expect.poll(() => open(page)).toBe(kind);
+    await page.locator('.rw-hike').click();
     await expect.poll(() => open(page)).toBeNull();
   }
 });
 
-test('Escape stands you up', async ({ page }) => {
+test('Escape steps back one level at a time: page, then desk room, then the hike', async ({ page }) => {
   await start(page);
   await page.locator('[data-desk="software"] a').first().focus();
+  await expect.poll(() => pageOpen(page)).toBe('projects');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => pageOpen(page)).toBeNull();
   await expect.poll(() => open(page)).toBe('software');
   await page.keyboard.press('Escape');
   await expect.poll(() => open(page)).toBeNull();
@@ -152,7 +211,7 @@ test('a phone on its side still shows the scene and every link', async ({ page }
   for (const kind of DESKS) {
     await page.locator(`[data-desk="${kind}"] a`).first().focus();
     await expect.poll(() => open(page)).toBe(kind);
-    const button = page.locator(`[data-desk="${kind}"]`).getByRole('button', { name: /stand up/i });
+    const button = page.locator(`[data-desk="${kind}"]`).getByRole('button', { name: /back to hike/i });
     await button.scrollIntoViewIfNeeded();
     await button.click();
     await expect.poll(() => open(page)).toBeNull();

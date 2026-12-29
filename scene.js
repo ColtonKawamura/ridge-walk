@@ -390,9 +390,309 @@ function bigBoard(t) {
   R(0, 68, 168, 16, '#05070f'); put(text(typed || ' ', '#8be28b'), 3, 71); if (mod(t, .8) < .5) R(4 + typed.length * 6, 72, 4, 7, '#8be28b');
 }
 
+/* ---------- the desks up close ----------
+   Sitting down at a bench opens a pixel-art room built around that desk. Visitors point at the
+   things on it: the folder of papers opens the projects page, the notebook opens the blog posts
+   page, the octocat figure opens GitHub on both desks, and the framed diploma on the physics desk
+   opens Google Scholar. The monitor in the middle is lit by the same day or night as the ridge. */
+
+/* a figure from a mask: body, a lighter top-left rim, a darker bottom-right, a dark outline around */
+function maskArt(w, h, inside, c) {
+  return paint(mk(w, h), (x, y) => {
+    if (inside(x, y)) return hex(!inside(x - 1, y - 1) ? c.hi : !inside(x + 1, y + 1) ? c.lo : c.body);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) return hex(c.line);
+    return null;
+  });
+}
+/* the octocat, a little figure on both desks: GitHub */
+function offOcto() {
+  const inside = (x, y) => {
+    const xc = x + .5, yc = y + .5, head = Math.hypot(xc - 10, yc - 9.6) < 6.2;
+    const ear = yc >= 2 && yc <= 9 && (Math.abs(xc - 4.4) < (yc - 1.4) * .58 || Math.abs(xc - 15.6) < (yc - 1.4) * .58);
+    let leg = false;
+    if (yc >= 16 && yc <= 27.5) for (let k = 0; k < 5; k++) if (Math.abs(xc - (2.3 + k * 3.85 + Math.sin((yc - 16) * .72 + k * 1.5) * 1.45)) < 1.1) leg = true;
+    return head || ear || leg || (yc >= 13.5 && yc <= 17 && Math.abs(xc - 10) < 6.4);
+  };
+  const c = maskArt(20, 28, inside, { hi: '#8d7ab5', body: '#4b3868', lo: '#2c1e44', line: '#12091f' });
+  box(c.g, 6, 8, 2, 2, '#f4efff'); box(c.g, 12, 8, 2, 2, '#f4efff');
+  return c;
+}
+/* manila folder with a couple of papers: the projects */
+function offFolder() {
+  const c = mk(46, 36), g = c.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(9, 1, 30, 24, '#efe9d8'); L(9, 1, 30, 1, '#fffdf4'); L(9, 22, 30, 2, '#cdc6b2');
+  for (let i = 0; i < 3; i++) L(12, 5 + i * 4, i === 1 ? 22 : 15, 1, '#b3b8c8');
+  L(30, 5, 7, 9, '#dde3ef'); L(31, 7, 5, 2, '#b9c5dc'); L(31, 10, 3, 2, '#b9c5dc');
+  L(5, 4, 31, 25, '#faf6ea'); L(5, 4, 31, 1, '#fffef8'); L(5, 27, 31, 2, '#d6cfba');
+  L(0, 11, 46, 25, '#e6b460'); L(0, 11, 46, 1, '#f8d995'); L(0, 33, 46, 3, '#b6813e'); L(44, 12, 2, 22, '#c9964c');
+  L(3, 7, 20, 5, '#e6b460'); L(3, 7, 20, 1, '#f8d995'); L(22, 8, 2, 4, '#c9964c');
+  L(12, 17, 22, 11, '#fbf6e6'); L(12, 17, 22, 1, '#ffffff'); L(12, 27, 22, 1, '#cfc7ae');
+  L(15, 20, 16, 1, '#5c5a70'); L(15, 23, 11, 1, '#8a889e'); L(15, 25, 13, 1, '#8a889e');
+  L(17, 2, 1, 6, '#9aa3b5'); L(18, 1, 3, 1, '#c8d0e0'); L(21, 2, 1, 6, '#9aa3b5');
+  return c;
+}
+/* open notebook and pencil: the blog posts */
+function offNotebook(cover, coverHi) {
+  const c = mk(44, 24), g = c.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(1, 3, 42, 20, cover); L(1, 3, 42, 1, coverHi); L(1, 21, 42, 2, '#1b1626');
+  L(3, 2, 18, 18, '#fbf7e8'); L(23, 2, 18, 18, '#f7f2e0'); L(21, 2, 2, 18, '#a9997f');
+  for (let i = 0; i < 4; i++) { L(5, 8 + i * 3, 14, 1, '#c3c9d8'); L(25, 8 + i * 3, 14, 1, '#c3c9d8'); }
+  L(5, 5, 8, 2, '#43435c'); L(25, 5, 12, 2, '#43435c');
+  L(27, 12, 1, 8, '#9aa0b5'); L(27, 19, 11, 1, '#9aa0b5'); L(29, 16, 2, 3, '#e07a5f'); L(32, 14, 2, 5, '#5b9bf0'); L(35, 15, 2, 4, '#33d29a');
+  line(g, 22, 21, 40, 19, '#f2c94c', 2); L(40, 19, 2, 2, '#e8746a'); L(22, 21, 2, 1, '#3a2c20');
+  return c;
+}
+/* old beige computer on both desks; c = [hi, body, shadow, dark, line] */
+function offCRT(c) {
+  const cv = mk(58, 64), g = cv.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(22, 52, 14, 6, c[2]); L(22, 52, 14, 1, c[1]); L(15, 58, 28, 5, c[3]); L(15, 58, 28, 1, c[2]); L(15, 62, 28, 1, c[4]);
+  L(1, 1, 56, 52, c[4]); L(2, 2, 54, 49, c[1]); L(2, 2, 54, 2, c[0]); L(2, 2, 2, 49, c[0]);
+  L(54, 4, 2, 47, c[2]); L(4, 50, 52, 1, c[2]); L(2, 49, 2, 2, c[2]);
+  L(5, 5, 48, 40, c[4]); L(6, 6, 46, 38, c[3]); L(7, 7, 44, 36, '#06222c');
+  L(8, 46, 12, 3, c[3]); L(8, 46, 12, 1, c[2]); L(24, 47, 2, 2, c[3]); L(28, 47, 2, 2, c[3]); L(46, 46, 3, 2, '#6cf08c'); L(52, 46, 2, 2, c[2]);
+  return cv;
+}
+/* the physics monitor: a damped wave crossing a bed of grains */
+function screenPhysicsClose(x, y, t) {
+  R(x, y, 44, 36, '#06222c');
+  for (let r0 = 0; r0 < 7; r0++) for (let c0 = 0; c0 < 10; c0++) {
+    const dx = 5 + c0 * 3.9 + (r0 & 1) * 1.6 + h2(c0, r0, 3) * .6, dy = 4 + r0 * 4.3 + h2(c0, r0, 4) * .5;
+    const u = Math.sin(t * 5.2 - dx * .42) * Math.exp(-dx * .06), s = h2(c0, r0, 5) > .5 ? 2.2 : 1.8;
+    const X = clamp(dx + u * 2.2, 2, 44 - s - 2);
+    R(x + X, y + dy, s, s, u > .45 ? '#eafff4' : u > .05 ? '#7df5c4' : u > -.4 ? '#2fb89c' : '#1c7f86');
+  }
+  G.globalAlpha = .1; R(x + 4, y + 4, 16, 1, '#ffffff'); R(x + 4, y + 5, 3, 2, '#ffffff'); G.globalAlpha = 1;
+}
+/* the software monitor: the lun board, a card moving across as a task closes */
+function screenSoftwareClose(x, y, t) {
+  const CC = ['#5b9bf0', '#f7bd3a', '#b98cf5', '#33d29a'];
+  R(x, y, 44, 36, '#0b0f20'); R(x, y, 44, 4, '#1a2140'); R(x + 1, y + 1, 2, 2, '#8a6cf7'); R(x + 40, y + 1, 2, 2, mod(t, 2) < 1 ? '#33d29a' : '#1c6f58');
+  for (let k = 0; k < 4; k++) {
+    const cx = x + 1 + k * 10.7;
+    R(cx, y + 5, 9.6, 22, '#121834'); R(cx, y + 5, 9.6, 1.2, CC[k]);
+    for (let i = 0; i < 3; i++) if (!(k === 2 && i === 0) && !(k === 0 && i === 2)) R(cx + 1, y + 8 + i * 3.4, 7.6, 2.2, '#39467e');
+  }
+  const cyc = t / 4.4, f = cyc - Math.floor(cyc), mv = ss(.5, .78, f);
+  R(x + 1 + 2 * 10.7 + 1 + mv * 10.7, y + 8 - Math.sin(mv * Math.PI) * 2.4, 7.6, 2.2, mv > .45 ? CC[3] : CC[2]);
+  R(x, y + 28, 44, 8, '#05070f');
+  const typed = Math.floor(clamp(f / .45, 0, 1) * 11);
+  for (let i = 0; i < typed; i++) R(x + 2 + i * 3.3, y + 31, 2, 2, '#8be28b');
+  if (mod(t, .9) < .55) R(x + 2 + typed * 3.3, y + 31, 2, 2, '#c9ffd0');
+}
+/* the physics desk's framed diploma, plate reading SCHOLAR: Google Scholar */
+function offScholar() {
+  const c = mk(46, 52), g = c.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(0, 0, 46, 40, '#2b1a10'); L(1, 1, 44, 38, '#8a5a30'); L(1, 1, 44, 2, '#c08a4a'); L(1, 1, 2, 38, '#b07c44'); L(43, 3, 2, 36, '#5a3820'); L(2, 37, 42, 2, '#5a3820');
+  L(5, 5, 36, 30, '#2b1a10'); L(6, 6, 34, 28, '#f4ecd4'); L(6, 6, 34, 1, '#fffaf0'); L(6, 31, 34, 2, '#d6c9a4');
+  for (let i = 0; i < 3; i++) L(10, 22 + i * 3, i === 2 ? 14 : 22, 1, '#b6ab8c');
+  for (const [y, w] of [[8, 3], [9, 7], [10, 11], [11, 15], [12, 19], [13, 15], [14, 11], [15, 7]]) L(23 - (w >> 1), y, w, 1, '#2a2140');
+  L(18, 15, 10, 4, '#2a2140'); L(19, 15, 2, 4, '#4a3d6a');
+  L(14, 12, 1, 9, '#c9a04e'); L(13, 20, 3, 2, '#c9a04e');
+  L(1, 41, 44, 10, '#5a3d14'); L(2, 42, 42, 8, '#c9a04e'); L(2, 42, 42, 1, '#f0d58a'); L(2, 49, 42, 1, '#8f6e2a');
+  g.drawImage(text('SCHOLAR', '#2c1c08'), 1, 42);
+  return c;
+}
+/* a wall clock for the software desk */
+function offClock() {
+  const c = mk(26, 26), g = c.g;
+  paint(c, (x, y) => { const d = Math.hypot(x - 12.5, y - 12.5); return d > 12.4 ? null : hex(d > 10.8 ? '#2a2140' : d > 9.6 ? '#c9a04e' : '#f4ecd4'); });
+  for (const [x, y] of [[12, 3], [12, 21], [3, 12], [21, 12]]) box(g, x, y, 1, 2, '#2a2140');
+  line(g, 12, 12, 12, 6, '#2a2140', 2); line(g, 12, 12, 17, 14, '#2a2140', 2); box(g, 11, 11, 3, 3, '#b04a3a');
+  return c;
+}
+/* a rubber duck, software desk only */
+function offDuck() {
+  const c = mk(14, 11), g = c.g;
+  box(g, 2, 5, 9, 4, '#ffd54a'); box(g, 1, 4, 3, 2, '#ffd54a'); box(g, 3, 9, 8, 1, '#d9a52e'); box(g, 8, 1, 4, 4, '#ffe066'); box(g, 12, 3, 2, 1, '#f08a2a'); box(g, 10, 2, 1, 1, '#2a1a10'); box(g, 8, 1, 1, 2, '#fff2a8');
+  return c;
+}
+/* a mug, steaming */
+function offMug(c) {
+  const cv = mk(14, 15), g = cv.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(1, 4, 10, 10, c[1]); L(2, 4, 2, 10, c[0]); L(9, 5, 2, 9, c[2]); L(1, 4, 10, 1, c[0]); L(2, 13, 8, 1, c[3]);
+  L(11, 6, 2, 5, c[2]); L(13, 7, 1, 3, c[1]);
+  return cv;
+}
+/* a desk lamp that comes on at night */
+function offLamp(col) {
+  const cv = mk(36, 86), g = cv.g;
+  box(g, 13, 80, 21, 5, col[1]); box(g, 13, 80, 21, 1, col[0]); box(g, 14, 84, 19, 1, col[2]);
+  box(g, 27, 26, 3, 56, col[2]); box(g, 27, 26, 1, 56, col[0]);
+  line(g, 28, 26, 15, 12, col[2], 2); line(g, 28, 26, 15, 12, col[0], 1);
+  for (let y = 8; y <= 24; y++) { const half = 2 + (y - 8) * .68; box(g, 15 - half, y, half * 2, 1, y < 11 ? col[0] : col[1]); box(g, 15 - half, y, 2, 1, col[0]); box(g, 15 + half - 2, y, 2, 1, col[2]); }
+  box(g, 8, 24, 14, 2, '#ffe9a8'); box(g, 10, 25, 10, 1, '#fff6d6');
+  return cv;
+}
+/* a keyboard: c = [key, body, shadow] */
+function offKbd(c, accent) {
+  const cv = mk(46, 14), g = cv.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col);
+  L(0, 1, 46, 12, c[1]); L(0, 1, 46, 1, c[0]); L(0, 12, 46, 1, c[2]); L(0, 1, 1, 12, c[0]); L(45, 2, 1, 10, c[2]);
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 11; k++) L(2 + k * 4, 3 + r * 4, 3, 3, k === 0 && r === 1 ? accent : c[0]);
+  L(2, 11, 3, 1, c[2]); L(41, 11, 3, 1, c[2]);
+  return cv;
+}
+
+/* ---------- the room behind each desk ---------- */
+function offShelf(g, x, y, w, kind) {
+  box(g, x, y + 16, w, 4, '#3a2a1e'); box(g, x, y + 16, w, 1, '#c9965c'); box(g, x, y + 19, w, 1, '#22160f');
+  g.globalAlpha = .22; box(g, x, y + 20, w, 3, '#000000'); g.globalAlpha = 1;
+  const r = rng(kind === 'physics' ? 91 : 57), cols = kind === 'physics' ? ['#8a4a4a', '#3f6f8a', '#c9a45a', '#5a7a5a', '#7a5a9a', '#c96f4a', '#d9d1ba', '#4a4a6a'] : ['#4a5fae', '#8a6cf7', '#3a8a8a', '#c9a45a', '#b04a6a', '#5a7a9a', '#d9d1ba'];
+  let cx = x + 4;
+  while (cx < x + w - 6) {
+    const bw = 4 + Math.floor(r() * 4), bh = 9 + Math.floor(r() * 7), col = cols[Math.floor(r() * cols.length)];
+    box(g, cx, y + 16 - bh, bw, bh, col); box(g, cx, y + 16 - bh, 1, bh, 'rgba(255,255,255,.2)'); box(g, cx + bw - 1, y + 16 - bh, 1, bh, 'rgba(0,0,0,.28)'); box(g, cx, y + 16 - bh + 3, bw, 1, 'rgba(255,255,255,.3)');
+    cx += bw + (r() > .82 ? 3 : 1);
+  }
+}
+function offWindowSky(kind) {
+  /* the view through the window, recoloured with the same palette as the ridge sky */
+  const sky = indexed(66, 70, (x, y) => 1 + clamp(Math.floor(Math.pow(y / 69, 1.1) * 12 + (bay(x, y) - .5) * 1.3), 0, 12));
+  const ridge = indexed(66, 70, (x, y) => {
+    const far = 52 - 7 * fbm((x + 9) * .045, 4, 3), near = 62 - 6 * fbm((x + 30) * .07, 9, 3) - 4 * Math.exp(-((x - (kind === 'physics' ? 44 : 20)) ** 2) / 60);
+    return y >= near ? 2 : y >= far ? 1 : 0;
+  });
+  return { sky, ridge };
+}
+function offRoom(kind) {
+  const P = kind === 'physics'
+    ? { wa: hex('#5b7f73'), wb: hex('#43635b'), ws: hex('#72998c'), ra: '#8db3a3', rb: '#6c9284', rc: '#33524a', fa: hex('#77615a'), fb: hex('#58463f') }
+    : { wa: hex('#4d5985'), wb: hex('#394369'), ws: hex('#61719f'), ra: '#7c8cc0', rb: '#59689a', rc: '#2b3556', fa: hex('#3c4668'), fb: hex('#2a3350') };
+  const c = mk(384, 216), g = c.g, X0 = 30, Y0 = 14, X1 = 96, Y1 = 84, RY = 96, FL = 152;
+  paint(c, (x, y) => {
+    if (x >= X0 && x < X1 && y >= Y0 && y < Y1) return null;
+    if (y < FL) {
+      if (y >= RY && y < RY + 5) return hex(y === RY ? P.ra : y === RY + 4 ? P.rc : P.rb);
+      const v = clamp((y < RY ? y / RY : (y - RY) / (FL - RY)) * .85 + (bay(x, y) - .5) * .16, 0, 1);
+      let col = mix(P.wa, P.wb, v);
+      const off = x % 14; if (off === 0) col = mix(col, P.ws, .55); else if (off === 1) col = mix(col, P.ws, .25);
+      return col;
+    }
+    return mix(P.fa, P.fb, clamp((y - FL) / 64 + (bay(x, y) - .5) * .15, 0, 1));
+  });
+  /* window frame around the hole, muntins, sill */
+  const fr = ['#fff6df', '#e3d6b4', '#b5a47e', '#3a2f20'], ox = X0 - 6, oy = Y0 - 6, ow = X1 - X0 + 12, oh = Y1 - Y0 + 12;
+  box(g, ox - 1, oy - 1, ow + 2, oh + 2, fr[3]);
+  box(g, ox, oy, ow, oh, fr[1]); box(g, ox, oy, ow, 2, fr[0]); box(g, ox, oy, 2, oh, fr[0]); box(g, ox + ow - 2, oy + 2, 2, oh - 4, fr[2]); box(g, ox + 2, oy + oh - 2, ow - 4, 2, fr[2]);
+  box(g, ox + 4, oy + 4, X1 - X0, Y1 - Y0, fr[3]); /* hole edge to clear the middle */
+  g.clearRect(ox + 6, oy + 6, X1 - X0, Y1 - Y0);
+  const mx = (X0 + X1) >> 1, my = (Y0 + Y1) >> 1;
+  box(g, mx - 2, Y0, 4, Y1 - Y0, fr[1]); box(g, mx - 2, Y0, 1, Y1 - Y0, fr[0]); box(g, mx + 1, Y0, 1, Y1 - Y0, fr[2]);
+  box(g, X0, my - 2, X1 - X0, 4, fr[1]); box(g, X0, my - 2, X1 - X0, 1, fr[0]); box(g, X0, my + 1, X1 - X0, 1, fr[2]);
+  box(g, X0 - 12, Y1 + 6, X1 - X0 + 24, 5, fr[1]); box(g, X0 - 12, Y1 + 6, X1 - X0 + 24, 1, fr[0]); box(g, X0 - 12, Y1 + 10, X1 - X0 + 24, 2, fr[3]);
+  offShelf(g, 296, 26, 76, kind); offShelf(g, 296, 62, 76, kind);
+  return c;
+}
+/* the desk: a surface seen slightly from above, with a front lip, apron and legs */
+function offDesk(kind) {
+  const c = mk(384, 216), g = c.g;
+  const W = kind === 'physics'
+    ? { hi: hex('#f6c886'), lt: hex('#dba25e'), md: hex('#b67c46'), dk: hex('#8a5630'), seam: 22, noise: .07, lipHi: '#f6c886', lipMd: '#c78d52', apron: '#8a5630', apronD: '#5e3a21', leg: '#7a4c2a', legD: '#3a2114' }
+    : { hi: hex('#cdd7ee'), lt: hex('#a3aecb'), md: hex('#7c88a3'), dk: hex('#566078'), seam: 0, noise: .5, lipHi: '#cdd7ee', lipMd: '#8f9bb8', apron: '#5a647f', apronD: '#333b52', leg: '#4a536b', legD: '#1c2238' };
+  const BY = 110, FY = 176;
+  paint(c, (x, y) => {
+    if (y < BY || y > FY) return null;
+    const t = (y - BY) / (FY - BY), xl = lerp(112, 56, t), xr = lerp(272, 328, t);
+    if (x < xl || x >= xr) return null;
+    const n = vn(x * W.noise + y * .33, kind === 'physics' ? 12 : 7) * .6 + vn(x * .21, kind === 'physics' ? 15 : 9) * .4;
+    let col = mix(W.md, W.lt, clamp(n * 1.15 - .08, 0, 1));
+    col = mix(col, W.hi, clamp((y - BY) / (FY - BY) * .3 - .12, 0, .32));
+    if (W.seam && (y - BY) % W.seam === 0) col = mix(col, W.dk, .55);
+    col = mix(col, W.dk, lerp(.04, .44, clamp((x - xl) / (xr - xl), 0, 1)));
+    if (y < BY + 3) col = mix(col, W.dk, (BY + 3 - y) / 3 * .4);
+    return col;
+  });
+  box(g, 56, FY, 272, 3, W.lipHi); box(g, 56, FY + 3, 272, 5, W.lipMd); box(g, 55, FY + 7, 274, 1, W.apronD);
+  box(g, 58, FY + 8, 268, 13, W.apron); box(g, 58, FY + 8, 268, 1, W.lipMd); box(g, 58, FY + 20, 268, 1, W.apronD);
+  for (const x of [110, 190, 270]) box(g, x, FY + 9, 1, 11, W.apronD);
+  box(g, 54, FY + 21, 16, 19, W.leg); box(g, 54, FY + 21, 2, 19, W.lipMd); box(g, 68, FY + 21, 2, 19, W.legD); box(g, 54, FY + 39, 16, 1, W.legD);
+  box(g, 314, FY + 21, 16, 19, W.leg); box(g, 314, FY + 21, 2, 19, W.lipMd); box(g, 328, FY + 21, 2, 19, W.legD); box(g, 314, FY + 39, 16, 1, W.legD);
+  g.globalAlpha = .3; box(g, 70, FY + 21, 244, 5, '#000000'); g.globalAlpha = 1;
+  return c;
+}
+
+/* everything static, built once */
+let OFFCACHE;
+function officeArt() {
+  if (OFFCACHE) return OFFCACHE;
+  OFFCACHE = {
+    physics: {
+      room: offRoom('physics'), desk: offDesk('physics'), folder: offFolder(), notebook: offNotebook('#2f7f86', '#5fb3b6'),
+      crt: offCRT(['#f6f0dc', '#d9d1ba', '#a69c84', '#6e6654', '#2a2418']), octo: offOcto(), scholar: offScholar(),
+      mug: offMug(['#f08a72', '#d8584a', '#a83e3a', '#5e2320']), kbd: offKbd(['#f7f1de', '#d1c9b2', '#8f8672'], '#d8584a'),
+      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990']), sky: offWindowSky('physics')
+    },
+    software: {
+      room: offRoom('software'), desk: offDesk('software'), folder: offFolder(), notebook: offNotebook('#5a4ab8', '#8a7ce0'),
+      crt: offCRT(['#4e5882', '#363e63', '#232a48', '#161b33', '#0a0d1c']), octo: offOcto(), clock: offClock(), duck: offDuck(),
+      mug: offMug(['#7fb4f0', '#3f7fd0', '#2a5ea8', '#173060']), kbd: offKbd(['#39446e', '#232a4a', '#12162c'], '#33d29a'),
+      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990']), sky: offWindowSky('software')
+    }
+  };
+  for (const k in OFFCACHE) { OFFCACHE[k].octo = OFFCACHE[k].octo || offOcto(); }
+  return OFFCACHE;
+}
+
+function makeOffice(kind) {
+  const A = officeArt()[kind], phys = kind === 'physics';
+  /* what can be pointed at, in art pixels */
+  const hot = [
+    { k: 'projects', x: 133, y: 100, w: 46, h: 36 },
+    { k: 'posts', x: 207, y: 150, w: 44, h: 24 },
+    { k: 'github', x: 133, y: 145, w: 20, h: 28 },
+    ...(phys ? [{ k: 'scholar', x: 204, y: 10, w: 46, h: 52 }] : [])
+  ];
+  /* the screen sits at (190, 77), 44 x 36 art pixels */
+  const SX = 190, SY = 77;
+  return {
+    hot,
+    hit: (x, y) => hot.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null,
+    draw(t, p, still) {
+      const sky = A.sky;
+      sky.sky.tint(Array.from({ length: 13 }, (_, i) => ramp(p.sky, i / 12)));
+      put(sky.sky, 30, 14);
+      sky.ridge.tint([ramp(p.ridge, .25), ramp(p.ridge, .55), ramp(p.ridge, .9)]);
+      put(sky.ridge, 30, 14);
+      if (p.t < .8) { const sx = 30 + lerp(50, 14, clamp(p.t * 1.25, 0, 1)), sy = 14 + lerp(10, 50, clamp(p.t * 1.5, 0, 1)); R(sx - 3, sy - 3, 6, 6, css(p.sun)); R(sx - 2, sy - 4, 4, 8, css(p.sun)); R(sx - 4, sy - 2, 8, 4, css(p.sun)); }
+      if (p.star > .08) { for (let i = 0; i < 16; i++) { const sx = 31 + Math.floor(h2(i, 1, 8) * 64), sy = 15 + Math.floor(h2(i, 2, 8) * 34); if (p.star * (.5 + .5 * Math.sin(t * 2 + i)) > .2) R(sx, sy, 1, 1, '#e8ecff'); } }
+      if (p.star > .3) { const mx = 42, my = 28; R(mx - 2, my - 3, 5, 6, '#f4f1dc'); R(mx - 3, my - 2, 7, 4, '#f4f1dc'); R(mx + 1, my - 2, 2, 2, '#cfd4f4'); }
+      put(A.room, 0, 0);
+      put(A.desk, 0, 0);
+      shadow(156, 136, 27, 4, .24); shadow(212, 134, 30, 4, .26); shadow(247, 136, 9, 3, .22); shadow(268, 136, 15, 4, .24);
+      shadow(143, 173, 13, 4, .24); shadow(180, 171, 26, 4, .22); shadow(229, 175, 25, 4, .24);
+      if (phys) put(A.scholar, 204, 10); else { put(A.clock, 216, 14); }
+      put(A.folder, 133, 100);
+      put(A.crt, 183, 70);
+      if (phys) screenPhysicsClose(SX, SY, t); else screenSoftwareClose(SX, SY, t);
+      if (!phys) put(A.duck, 201, 59);
+      put(A.mug, 240, 121);
+      steam(247, 124, t, still);
+      put(A.lamp, 250, 50);
+      put(A.octo, 133, 145);
+      put(A.kbd, 157, 157);
+      put(A.notebook, 207, 150);
+    },
+    lights(t, p) {
+      const k = p.art, c1 = phys ? '#5fe8c0' : '#7f9cff', c2 = phys ? '#d8fff0' : '#dfe6ff';
+      const o = [{ x: 212, y: 94, r: 104, c: c1, i: .40 + .5 * k }, { x: 212, y: 94, r: 40, c: c2, i: .28 + .45 * k }];
+      /* the lamp comes on as the evening draws in; the window gives some light of its own */
+      if (k > .02) o.push({ x: 265, y: 75, r: 168, c: '#ffcf8a', i: 1.05 * k, g: .3 }, { x: 265, y: 75, r: 44, c: '#fff0c0', i: .85 * k });
+      o.push({ x: 63, y: 49, r: 120, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .22 + .2 * k });
+      return o;
+    }
+  };
+}
+/* steam curling up from the mug */
+function steam(x, y, t, still) {
+  const tt = still ? 1 : t;
+  G.globalAlpha = .3;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) { const yy = y - 2 - j * 1.7, xx = x + (i - 1) * 3.2 + Math.sin(tt * 1.8 + j * .7 + i * 1.9) * 1.5; R(xx, yy, 1.2, 1.4, i === 1 ? '#ffffff' : '#dfe8f5'); }
+  G.globalAlpha = 1;
+}
+
 /* ---------- the page ----------
    Everything a visitor can read or click is ordinary HTML: a heading, one <section data-desk="..."> per desk, a <nav>.
-   This file puts the scene on top and turns each section into the screen you see when you sit down at that desk.
+   This file puts the scene on top. Clicking a bench on the ridge opens the pixel-art desk room (src/office.js);
+   pointing at a thing in the room and clicking it opens that desk's page, made from the section below it.
    If anything fails, here or while the files above load, the plain page is what stays (build.mjs adds that guard). */
 const STOPS = ['physics', 'software'];
 const CAPTIONS = {
@@ -478,7 +778,10 @@ function softwareScreen() {
 function start(root) {
   const params = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
   const canvas = mk(8, 8), fg = mk(8, 8), lm = mk(8, 8), main = canvas.g, cam = { x: 0, y: 0 }, ridge = makeRidge(), desks = {};
-  const st = { t: 0, light: 0, pal: null, hov: null, hovT: 0, mx: null, my: null, going: false, open: null, dirty: true };
+  const offices = { physics: makeOffice('physics'), software: makeOffice('software') };
+  /* st.open: the desk we are at (null on the ridge). st.page: the list open over the desk (null = looking at the room). */
+  const st = { t: 0, light: 0, pal: null, hov: null, hovT: 0, mx: null, my: null, going: false, open: null, page: null, dirty: true };
+  const atDesk = () => !!st.open && !st.page;
 
   canvas.className = 'rw-canvas';
   canvas.setAttribute('role', 'img');
@@ -486,7 +789,8 @@ function start(root) {
   const range = el('input', 'rw-light', { type: 'range', min: 0, max: 100, 'aria-label': 'Time of day' }), word = el('span', 'rw-word');
   const sun = icon('#ffd95a', (x, y) => x * x + y * y < 12 || (Math.abs(x) === 5 && y === 0) || (Math.abs(y) === 5 && x === 0) || (Math.abs(x) === 4 && Math.abs(y) === 4));
   const moon = icon('#e6ecff', (x, y) => x * x + y * y < 23 && (x - 2.4) ** 2 + (y + 1.6) ** 2 > 15);
-  const stage = el('div', 'rw-stage', {}, canvas), frame = el('div', 'rw-frame', {}, stage, el('div', 'rw-bar', {}, sun, range, moon, word));
+  const stage = el('div', 'rw-stage', {}, canvas), hikeBtn = el('button', 'rw-hike', { type: 'button' }, touch ? 'Back to hike' : 'Back to hike (Esc)'), hint = el('p', 'rw-hint', {}, 'Point at something on the desk');
+  const frame = el('div', 'rw-frame', {}, stage, el('div', 'rw-bar', {}, sun, range, moon, word));
 
   /* ---------- light: starts at the visitor's own time, then it is theirs to play with ---------- */
   const setLight = (v, name) => { st.light = v; st.dirty = true; word.textContent = name; range.setAttribute('aria-valuetext', name === 'Now' ? `Now, ${lightName(v).toLowerCase()}` : name); };
@@ -495,18 +799,23 @@ function start(root) {
   range.value = Math.round(st.light * 100);
   range.oninput = () => setLight(range.value / 100, lightName(range.value / 100));
 
+  /* the links the desk room opens in a new tab come from the page's own nav row */
+  const nav = root.querySelector('nav'), navLink = re => { const a = nav && [...nav.querySelectorAll('a')].find(a => re.test(a.href)); return a ? a.href : null; };
+  const LINKS = { github: navLink(/github\.com/) || 'https://github.com/ColtonKawamura', scholar: navLink(/scholar\.google\.com/) || 'https://scholar.google.com/citations?user=MWmZoaAAAAAJ' };
+
   /* ---------- drawing ---------- */
   function size() {
     const r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
     view.w = clamp(Math.round(VH * r.width / r.height), 120, VW);
-    view.x = clamp(Math.round(148 - view.w * .46), 0, VW - view.w);
+    /* the ridge frames the family, the desk room frames the desk */
+    view.x = st.open ? clamp(Math.round(192 - view.w / 2), 0, VW - view.w) : clamp(Math.round(148 - view.w * .46), 0, VW - view.w);
     S = clamp(Math.ceil(r.height * (window.devicePixelRatio || 1) / VH - .15), 2, touch ? 4 : 6);
     const w = view.w * S, h = VH * S;
     if (canvas.width === w && canvas.height === h) return;
     for (const c of [canvas, fg, lm]) { c.width = w; c.height = h; c.g.imageSmoothingEnabled = false; }
     /* resizing clears a canvas: draw again at once, or it shows blank for a frame */
-    if (st.pal && !st.open) render();
+    if (st.pal && !st.page) render();
   }
   function glowAll(g, list, bloom) {
     g.setTransform(1, 0, 0, 1, -dp(view.x), 0);
@@ -514,17 +823,16 @@ function start(root) {
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
   function render() {
-    const { t, pal: p } = st, W = canvas.width, H = canvas.height, f = fg.g, m = lm.g, lights = ridge.lights(t, p);
+    const { t, pal: p } = st, W = canvas.width, H = canvas.height, f = fg.g, m = lm.g, desk = atDesk(), lights = desk ? offices[st.open].lights(t, p) : ridge.lights(t, p);
     G = main;
     base();
-    ridge.sky(cam, t, p);
+    if (!desk) ridge.sky(cam, t, p);
     /* everything light falls on gets its own layer, is multiplied by the light, then glows a little */
     f.setTransform(1, 0, 0, 1, 0, 0);
     f.clearRect(0, 0, W, H);
     G = f;
-    base(-cam.x, -cam.y);
-    ridge.mark = st.hov ? st.hov.k : null;
-    ridge.draw(cam, t);
+    if (desk) { base(); offices[st.open].draw(t, p, still); }
+    else { base(-cam.x, -cam.y); ridge.mark = st.hov ? st.hov.k : null; ridge.draw(cam, t); }
     m.globalCompositeOperation = 'source-over';
     m.fillStyle = css(p.amb);
     m.fillRect(0, 0, W, H);
@@ -540,19 +848,25 @@ function start(root) {
     glowAll(main, lights, true);
     main.globalCompositeOperation = 'source-over';
     G = main;
-    ridge.front(cam);
+    if (desk) { base(); if (st.hov) brackets(st.hov, t); }
+    else ridge.front(cam);
     G.setTransform(1, 0, 0, 1, 0, 0);
     words(t);
   }
-  /* the name, and the caption box; on a narrow screen both shrink by whole pixels */
+  /* the name (or the desk's), and the caption box; on a narrow screen both shrink by whole pixels */
   function words(t) {
     const s0 = S, u = Math.min(1, Math.max(1, Math.floor(S * view.w / 236)) / S), W = view.w / u, narrow = W < 276, o = { out: '#1a1238' };
     S = s0 * u;
-    const name = text('COLTON KAWAMURA', '#fff', NAME);
-    put(name, 8, 7, name.width * 1.5, name.height * 1.5);
-    if (narrow) { put(text('FATHER / HUSBAND', '#fff4d8', o), 8, 22); put(text('ENGINEER / PHD CANDIDATE', '#fff4d8', o), 8, 31); } else put(text('FATHER / HUSBAND / ENGINEER / PHD CANDIDATE', '#fff4d8', o), 8, 22);
-    if (st.hov) {
-      const [head, lines, hint] = CAPTIONS[st.hov.k], w = Math.min(244, W - 8), H = 40, x = Math.round((W - w) / 2), y = narrow ? 44 : 32;
+    if (atDesk()) {
+      /* the room has no heading of its own: names and captions belong to the things on it */
+    } else {
+      const name = text('COLTON KAWAMURA', '#fff', NAME);
+      put(name, 8, 7, name.width * 1.5, name.height * 1.5);
+      if (narrow) { put(text('FATHER / HUSBAND', '#fff4d8', o), 8, 22); put(text('ENGINEER / PHD CANDIDATE', '#fff4d8', o), 8, 31); } else put(text('FATHER / HUSBAND / ENGINEER / PHD CANDIDATE', '#fff4d8', o), 8, 22);
+    }
+    const cap = st.hov && (CAPTIONS[st.hov.k] || CAPS[st.hov.k]);
+    if (cap) {
+      const [head, lines, hint] = cap, w = Math.min(244, W - 8), H = 40, x = Math.round((W - w) / 2), y = narrow ? 44 : 32;
       R(x + 1, y + 1, w, H, 'rgba(8,6,24,.55)');
       R(x, y, w, H, '#f4f7ff');
       R(x + 1, y + 1, w - 2, H - 2, '#5a6cb8');
@@ -567,43 +881,115 @@ function start(root) {
   }
 
   /* ---------- pointing, clicking, tapping ---------- */
-  const isStop = h => !!h && STOPS.includes(h.k);
+  const isStop = h => !!h && STOPS.includes(h.k), isThing = h => !!h && !!h.act;
   const at = e => { const r = stage.getBoundingClientRect(); return [view.x + (e.clientX - r.left) / r.width * view.w, (e.clientY - r.top) / r.height * VH]; };
-  const hit = (x, y) => { const X = x + cam.x, Y = y + cam.y, all = ridge.hot.filter(h => X >= h.x && X <= h.x + h.w && Y >= h.y && Y <= h.y + h.h); return all.find(isStop) || all[0] || null; };
-  const point = h => { if ((h && h.k) !== (st.hov && st.hov.k)) st.hovT = st.t; st.hov = h; canvas.style.cursor = isStop(h) ? 'pointer' : 'default'; };
-  canvas.addEventListener('pointermove', e => { if (st.open || st.going) return; [st.mx, st.my] = at(e); point(hit(st.mx, st.my)); });
+  const hitRidge = (x, y) => { const X = x + cam.x, Y = y + cam.y, all = ridge.hot.filter(h => X >= h.x && X <= h.x + h.w && Y >= h.y && Y <= h.y + h.h); return all.find(isStop) || all[0] || null; };
+  const thingAt = (x, y) => { const o = st.open && offices[st.open].hit(x, y); return o ? { k: st.open + ':' + o.k, act: o.k, x: o.x, y: o.y, w: o.w, h: o.h } : null; };
+  const point = h => { if ((h && h.k) !== (st.hov && st.hov.k)) st.hovT = st.t; st.hov = h; canvas.style.cursor = isStop(h) || isThing(h) ? 'pointer' : 'default'; };
+  canvas.addEventListener('pointermove', e => {
+    if (st.page || st.going) return;
+    [st.mx, st.my] = at(e);
+    point(st.open ? thingAt(st.mx, st.my) : hitRidge(st.mx, st.my));
+  });
   canvas.addEventListener('pointerleave', () => { st.mx = st.my = null; point(null); });
-  /* one click or tap on a stop sits you down; anything else just shows its caption */
-  canvas.addEventListener('click', e => { if (st.open || st.going) return; const h = hit(...at(e)); if (isStop(h)) sit(h.k, h); else point(h); });
+  /* on the ridge a stop opens its desk room; at a desk a thing opens its page or its link */
+  canvas.addEventListener('click', e => {
+    if (st.page || st.going) return;
+    const [x, y] = at(e);
+    if (st.open) { const h = thingAt(x, y); if (h) openThing(h); return; }
+    const h = hitRidge(x, y); if (isStop(h)) sit(h.k, h); else point(h);
+  });
+  function openThing(h) {
+    if (h.act === 'projects' || h.act === 'posts') openPage(st.open, h.act);
+    else if (LINKS[h.act]) window.open(LINKS[h.act], '_blank', 'noopener');
+  }
 
-  /* ---------- sitting down at a desk ---------- */
-  function sit(kind, spot, keepFocus) {
-    const d = desks[kind], show = () => { st.going = false; st.open = kind; point(null); d.open(); d.section.classList.add('on'); frame.classList.add('rw-seated'); if (!keepFocus) d.back.focus({ preventScroll: true }); };
-    if (!d || st.going || st.open) return;
+  /* ---------- the desk room, the page over it, and the ways back ---------- */
+  const sync = () => { frame.classList.toggle('rw-deskview', atDesk()); frame.classList.toggle('rw-page', !!st.page); };
+  function sit(kind, spot) {
+    if (!offices[kind] || st.going || st.open) return;
+    const show = () => {
+      st.going = false; st.open = kind; st.page = null; cam.x = 0; cam.y = 0; point(null);
+      canvas.style.transition = 'none'; canvas.style.transform = '';
+      requestAnimationFrame(() => { canvas.style.transition = ''; });
+      size(); sync();
+    };
     if (!spot || still) return show();
     st.going = true;
     canvas.style.transformOrigin = `${clamp((spot.mx - cam.x - view.x) / view.w, 0, 1) * 100}% ${(spot.my - cam.y) / VH * 100}%`;
     canvas.style.transform = 'scale(9)';
     setTimeout(show, 430);
   }
-  function stand() {
+  function openPage(kind, sec, keepFocus) {
+    const d = desks[kind];
+    if (!d || !sec) return;
+    st.open = kind; st.page = sec; point(null);
+    d.section.dataset.page = sec;
+    for (const b of d.tabs) b.setAttribute('aria-pressed', String(b.dataset.sec === sec));
+    d.section.classList.add('on');
+    d.open();
+    if (!keepFocus) d.toDesk.focus({ preventScroll: true });
+    sync();
+  }
+  function backToDesk() {
     const d = desks[st.open];
-    if (!d) return;
-    st.open = null;
+    if (!d || !st.page) return;
+    st.page = null;
     d.section.classList.remove('on');
-    frame.classList.remove('rw-seated');
     if (d.section.contains(document.activeElement)) document.activeElement.blur();
+    sync(); size();
+  }
+  function stand(keepFocus) {
+    const d = st.open && desks[st.open];
+    if (!d) return;
+    st.open = null; st.page = null; point(null);
+    d.section.classList.remove('on');
+    if (!keepFocus && (d.section.contains(document.activeElement) || document.activeElement === hikeBtn)) document.activeElement.blur();
+    sync(); size();
     requestAnimationFrame(() => { canvas.style.transform = ''; });
   }
-  addEventListener('keydown', e => { if (e.key === 'Escape') stand(); });
+  hikeBtn.onclick = () => stand();
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (st.page) backToDesk(); else if (st.open) stand(); });
+
   const sections = [...root.querySelectorAll('[data-desk]')];
+  /* captions for the things on the desks, counted from what the benches list */
+  const CAPS = {};
   for (const section of sections) {
-    const kind = section.dataset.desk, screen = kind === 'physics' ? physicsScreen() : softwareScreen(), back = el('button', 'rw-back', { type: 'button' }, touch ? 'Stand up' : 'Stand up (Esc)');
-    back.onclick = stand;
-    desks[kind] = { ...screen, section, back };
-    /* the links stay reachable by keyboard: tabbing into them opens the desk, tabbing out closes it */
-    section.addEventListener('focusin', () => { if (st.open !== kind && !st.going) { stand(); sit(kind, null, true); } });
-    section.addEventListener('focusout', e => { if (st.open === kind && e.relatedTarget && !section.contains(e.relatedTarget)) stand(); });
+    const kind = section.dataset.desk, countOf = word => { const h3 = [...section.querySelectorAll('h3')].find(h => new RegExp('^' + word, 'i').test(h.textContent)); return h3 && h3.nextElementSibling ? h3.nextElementSibling.querySelectorAll('a').length : 0; };
+    const np = countOf('project'), nw = countOf('post');
+    const say = {
+      projects: [np + ' project' + (np === 1 ? '' : 's') + ' tagged ' + kind + '.', kind === 'physics' ? 'Simulations and papers from my research.' : 'Apps and tools I have built.'],
+      posts: [nw + ' post' + (nw === 1 ? '' : 's') + ' tagged ' + kind + '.', kind === 'physics' ? 'Writing from the physics desk.' : 'Writing from the software desk.']
+    };
+    CAPS[kind + ':projects'] = ['PROJECTS', say.projects, 'CLICK TO OPEN'];
+    CAPS[kind + ':posts'] = ['BLOG POSTS', say.posts, 'CLICK TO OPEN'];
+    CAPS[kind + ':github'] = ['GITHUB', ['My code and repositories.', 'Opens in a new tab.'], 'CLICK TO OPEN'];
+    if (kind === 'physics') CAPS[kind + ':scholar'] = ['GOOGLE SCHOLAR', ['Published papers and citations.', 'Opens in a new tab.'], 'CLICK TO OPEN'];
+  }
+  for (const section of sections) {
+    const kind = section.dataset.desk, screen = kind === 'physics' ? physicsScreen() : softwareScreen();
+    const toDesk = el('button', 'rw-back', { type: 'button' }, touch ? 'Back to desk' : 'Back to desk (Esc)');
+    const hike = el('button', 'rw-back', { type: 'button' }, touch ? 'Back to hike' : 'Back to hike (Esc)');
+    toDesk.onclick = backToDesk;
+    hike.onclick = () => stand();
+    const tabs = [...section.querySelectorAll('h3')].map(h3 => {
+      const sec = /^project/i.test(h3.textContent) ? 'projects' : 'posts';
+      const b = el('button', 'rw-tab', { type: 'button', 'data-sec': sec, 'aria-pressed': 'false' }, h3.textContent.trim());
+      b.onclick = () => openPage(kind, sec, true);
+      return b;
+    });
+    desks[kind] = { ...screen, section, toDesk, hike, tabs };
+    /* keyboard: a link in the section opens its page, and leaving the section steps back out */
+    section.addEventListener('focusin', e => {
+      const a = e.target.closest && e.target.closest('a');
+      if (!a || st.going || (st.open === kind && st.page)) return;
+      if (st.open && st.open !== kind) stand(true);
+      const secEl = a.closest('.rw-sec');
+      openPage(kind, secEl ? secEl.dataset.sec : 'projects', true);
+    });
+    section.addEventListener('focusout', e => {
+      if (st.open === kind && e.relatedTarget && !section.contains(e.relatedTarget)) stand(true);
+    });
   }
 
   /* ---------- loop ---------- */
@@ -615,11 +1001,18 @@ function start(root) {
     last = time;
     if (fps && raw < 1) { sum += raw; count++; if (sum > .6) { fps.textContent = `${Math.round(count / sum)} fps`; sum = count = 0; } }
     if (!still) st.t += dt;
-    if (st.open) return desks[st.open].draw(dt);
+    if (st.page) return desks[st.open].draw(dt);
     for (const k in desks) desks[k].idle();
+    if (st.dirty) { st.pal = tod(st.light); ridge.repaint(st.pal); st.dirty = false; }
+    if (st.open) {
+      /* at a desk: the family waits on the ridge, the room is drawn */
+      cam.x = lerp(cam.x, 0, ease); cam.y = lerp(cam.y, 0, ease);
+      ridge.update(dt, true);
+      render();
+      return;
+    }
     cam.x = lerp(cam.x, st.mx === null ? Math.sin(st.t * .32) * 6 : ((st.mx - view.x) / view.w - .5) * 15, ease);
     cam.y = lerp(cam.y, st.my === null ? -1 : clamp(-1.5 + (st.my / VH - .5) * 3, -3, 0), ease);
-    if (st.dirty) { st.pal = tod(st.light); ridge.repaint(st.pal); st.dirty = false; }
     ridge.update(dt, st.going || isStop(st.hov));
     if (st.hov) st.hov = ridge.hot.find(h => h.k === st.hov.k) || null;
     render();
@@ -633,14 +1026,21 @@ function start(root) {
   const undo = () => { root.classList.remove('rw-on'); for (const [s, next] of home) root.insertBefore(s, next && next.parentNode === root ? next : root.querySelector('nav')); frame.remove(); };
   try {
     root.insertBefore(frame, first);
+    stage.append(hikeBtn, hint);
     for (const k in desks) {
-      const { section, parts, back } = desks[k], title = section.querySelector('h2'), lists = el('div', 'rw-lists', {}, ...[...section.childNodes].filter((n) => n !== title));
-      /* only the lists scroll, so the way out never leaves the screen; they fade at the bottom while there is more to read */
+      const { section, parts, toDesk, hike, tabs } = desks[k], title = section.querySelector('h2'), lists = el('div', 'rw-lists');
+      /* each heading with the list under it becomes one switchable page */
+      for (const n of [...section.children]) {
+        if (n.tagName !== 'H3') continue;
+        const ul = n.nextElementSibling, sec = el('div', 'rw-sec', { 'data-sec': /^project/i.test(n.textContent) ? 'projects' : 'posts' }, n, ul);
+        lists.append(sec);
+      }
+      /* only the lists scroll, so the ways out never leave the screen; they fade at the bottom while there is more to read */
       const edge = () => lists.classList.toggle('rw-more', lists.scrollTop + lists.clientHeight < lists.scrollHeight - 4);
       lists.addEventListener('scroll', edge, { passive: true });
       new ResizeObserver(edge).observe(lists);
       section.classList.add('rw-desk');
-      section.append(el('div', 'rw-crt', {}, ...parts), el('div', 'rw-menu', {}, title, lists, back));
+      section.append(el('div', 'rw-crt', {}, ...parts), el('div', 'rw-menu', {}, title, el('div', 'rw-tabs', {}, ...tabs), lists, el('div', 'rw-btns', {}, toDesk, hike)));
       stage.append(section);
     }
     if (fps) root.append(fps);
@@ -653,7 +1053,7 @@ function start(root) {
   } catch (e) { undo(); throw e; }
   new ResizeObserver(size).observe(stage);
   requestAnimationFrame(tick);
-  if (params.has('test')) window.ridgeWalk = { st, cam, view, ridge };
+  if (params.has('test')) window.ridgeWalk = { st, cam, view, ridge, offices };
 }
 
 const mount = document.getElementById('ridge-walk');
