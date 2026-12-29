@@ -1,0 +1,66 @@
+/* Styles for the scene. Everything is under .rw-on, which scene.js adds once the scene is running;
+   until then (or without it) the page keeps its own plain look. */
+.rw-on { max-width: none; margin: 0; padding: 12px; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e9edfb; }
+.rw-on *, .rw-on *::before, .rw-on *::after { box-sizing: border-box; }
+.rw-on > h1, .rw-on > .rw-sub { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.rw-frame { position: relative; width: min(100%, calc((100vh - 72px) * 16 / 9)); width: min(100%, calc((100svh - 72px) * 16 / 9)); margin: 0 auto; }
+.rw-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #0a1030; touch-action: manipulation; }
+.rw-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1); }
+
+/* a desk's links sit over the stage, unseen but reachable by keyboard and screen reader, until you sit down */
+.rw-desk { position: absolute; inset: 0; margin: 0; display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 3%; padding: 3.5%; background: #0c1124; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
+.rw-desk[data-desk="physics"] { background: #0d1a1c; }
+.rw-desk.on { z-index: 1; opacity: 1; pointer-events: auto; }
+.rw-crt { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; min-height: 0; }
+.rw-crt canvas { flex: none; width: 100%; aspect-ratio: 2 / 1; border: 6px solid #2a3050; border-radius: 12px; background: #05161d; }
+.rw-desk[data-desk="physics"] .rw-crt canvas { aspect-ratio: 330 / 132; border-color: #d9d1ba; }
+.rw-knob { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; }
+.rw-knob input { flex: 1; min-width: 90px; }
+.rw-read { min-width: 178px; color: #ffd27a; font-variant-numeric: tabular-nums; }
+.rw-note { flex-basis: 100%; color: #a9c0bd; }
+.rw-menu { align-self: center; min-width: 0; max-height: 100%; padding: 4px; overflow: auto; }
+.rw-menu h2 { margin: 0 0 6px; font-size: 19px; }
+.rw-menu ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.rw-menu li { position: relative; margin: 0; padding: 7px 0; border-top: 1px solid #ffffff1f; }
+.rw-menu a { display: block; color: #ffffff; font-weight: 600; text-decoration: none; }
+.rw-menu a::after { content: ""; position: absolute; inset: 0; }
+.rw-menu li:hover a, .rw-menu a:focus-visible { color: #ffd95a; }
+.rw-menu li span { color: #a9b4d6; font-size: 12px; }
+.rw-back { padding: 6px 11px; border: 1px solid #343d6b; border-radius: 8px; background: #1b2140; color: inherit; font: inherit; cursor: pointer; }
+.rw-back:hover { background: #262e57; }
+.rw-on :focus-visible { outline: 2px solid #8ff0d0; outline-offset: 2px; }
+
+/* the time-of-day bar */
+.rw-bar { position: absolute; left: 1.6%; bottom: 2.6%; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 2px solid #f4f7ff; background: #0e1242d9; box-shadow: 0 0 0 2px #1a1238; font-size: 13px; }
+.rw-seated .rw-bar { visibility: hidden; }
+.rw-bar canvas { width: 22px; height: 22px; image-rendering: pixelated; }
+.rw-word { min-width: 80px; }
+.rw-light { -webkit-appearance: none; appearance: none; width: clamp(120px, 17vw, 240px); height: 24px; margin: 0; background: none; cursor: pointer; }
+.rw-light::-webkit-slider-runnable-track { height: 10px; border: 2px solid #1a1238; background: linear-gradient(90deg, #4f96ea, #ffc887 35%, #c65f92 55%, #4a4f96 78%, #0d1436); }
+.rw-light::-moz-range-track { height: 6px; border: 2px solid #1a1238; background: linear-gradient(90deg, #4f96ea, #ffc887 35%, #c65f92 55%, #4a4f96 78%, #0d1436); }
+.rw-light::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; margin-top: -8px; border: 2px solid #1a1238; border-radius: 0; background: #fff4b0; }
+.rw-light::-moz-range-thumb { width: 8px; height: 18px; border: 2px solid #1a1238; border-radius: 0; background: #fff4b0; }
+
+/* the site's own links, one quiet row under the scene */
+.rw-on > nav { margin: 8px auto 0; text-align: center; }
+.rw-on > nav a { display: inline-block; padding: 5px 9px; color: #c3cdf0; text-decoration: none; }
+.rw-on > nav a:hover { color: #ffffff; text-decoration: underline; }
+.rw-fps { margin: 4px 0 0; text-align: center; color: #8d97b8; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* tall screens: the scene fills the height and zooms in on the family */
+@media (max-aspect-ratio: 1/1) {
+  .rw-frame { width: 100%; }
+  .rw-stage { aspect-ratio: auto; height: min(calc(100vh - 176px), 172vw); height: min(calc(100svh - 176px), 172vw); min-height: 340px; }
+  .rw-bar { position: static; justify-content: center; margin: 12px 2px 0; }
+  .rw-light { flex: 1; width: auto; min-width: 0; }
+  .rw-desk { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .rw-menu { align-self: start; }
+  .rw-menu li { padding: 9px 0; }
+}
+@media (max-width: 560px), (max-height: 480px) {
+  .rw-note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-canvas, .rw-desk { transition: none; }
+}

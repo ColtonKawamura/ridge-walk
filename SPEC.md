@@ -1,0 +1,27 @@
+# Specification
+
+What the scene must do. Requirements are Colton's; each names where it came from and what checks it. The tests are in `test/scene.spec.mjs`.
+
+Status: draft until the maintainer confirms it.
+
+| # | Requirement | Source | Checked by |
+| --- | --- | --- | --- |
+| R1 | The home page is a moving 2D picture of the family in 16-bit console style, but smooth and at the screen's full frame rate. Not 3D. | Colton, 2026-12-29 | Frame cost, by hand (`?fps`); see DECISIONS.md 3 |
+| R2 | Five people walk the ridge, with the looks Colton chose. Those looks live in `src/people.js` and change only when he asks. | Colton, 2026-12-29 | By eye |
+| R3 | No names and no ages of the children, anywhere: page, code, comments, tests, docs, commit messages. | Colton approved the plan that says so, 2026-12-29 | Review |
+| R4 | Two desks, one for physics and one for software. The desks themselves are what you click. No extra Physics / Software tabs. | Colton, 2026-12-29 | "one click or tap opens the … desk" |
+| R5 | When a visitor points at a desk, everyone stops and stands still. Nobody slides. | Colton, 2026-12-29 (he reported the boy sliding) | "everyone stands still while a stop is pointed at" |
+| R6 | A time-of-day bar the visitor can play with. It starts at the visitor's own local time. | Colton, 2026-12-29 | "the time-of-day bar starts at the visitor's own time" |
+| R7 | The page reads and works without the scene: ordinary headings and links for search engines, screen readers, keyboards, browsers without JavaScript, and when the scene fails. | Approved plan, 2026-12-29 | "without JavaScript", "cannot load", "breaks while starting", "from the keyboard alone" |
+| R8 | It works on a phone, upright and on its side, with one tap to open a desk and no sideways scrolling. | Approved plan, 2026-12-29 | The `android` and `iphone` test projects; "a phone on its side" |
+| R9 | Visitors who ask their system for less motion get a still picture. | Proposed by the agent, not yet confirmed | "nothing moves for visitors who ask for less motion" |
+| R10 | No runtime dependencies and no requests to other sites. | Proposed by the agent, not yet confirmed | Review; `package.json` has test tools only |
+
+## Not goals
+
+- A game: no score, no controls beyond pointing, clicking and the time bar.
+- Dragging the ridge along by hand. Offered and left out (DECISIONS.md 7).
+
+## Done means
+
+`npm test` passes on the `desktop`, `android` and `iphone` projects, `scene.js` matches `src/`, and someone has looked at the page by day and by night.
