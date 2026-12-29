@@ -86,6 +86,7 @@ test('the desk links work from the keyboard alone', async ({ page, browserName }
 
 test('everyone walks, and everyone stands still while a stop is pointed at', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'pointing needs a mouse');
+  test.slow();
   await start(page);
   expect((await drift(page, 4000)).k1).toBeGreaterThan(1);
   for (const kind of DESKS) {

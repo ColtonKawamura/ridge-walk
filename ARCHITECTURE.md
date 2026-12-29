@@ -53,4 +53,4 @@ While a desk is open only its own screen is drawn.
 
 GitHub Pages serves a branch of this repo as it is, at `https://coltonkawamura.github.io/ridge-walk/` (`.nojekyll` turns off processing). The home page in `coltonkawamura.github.io` loads `/ridge-walk/scene.css` and `/ridge-walk/scene.js` from there, on the same origin. A change here is live on the home page as soon as Pages publishes that branch.
 
-`.github/workflows/test.yml` runs `npm test` on every push. It does not deploy.
+`.github/workflows/test.yml` runs `npm test` on every push, inside Playwright's own image so no browser is downloaded; the image tag must match the version in `package.json`. It does not deploy.
