@@ -21,6 +21,8 @@ Status: draft until the maintainer confirms it.
 | R14 | The ways out read "Back to desk" (from a page) and "Back to hike" (from the desk room or the page). Escape steps back one level at a time. | Colton, 2026-12-29: "instead of 'stand up' make 'back to hike'" | "Escape steps back one level at a time" |
 | R12 | Pointing at the family shows "FAMILY" and "Father of three amazing kids and proud husband of a wonderful wife." | Colton, 2026-12-29 | By eye |
 
+| R15 | The windows of each desk room look out on the same mountains, sky, clouds, stars, sun and moon as the ridge walk, at the time of day on the bar. | Colton, 2026-12-29: "the desk needs to have the same mountain view … as you would see on the hike" | By eye (day, sunset and night) |
+
 ## Not goals
 
 - A game: no score, no controls beyond pointing, clicking and the time bar.

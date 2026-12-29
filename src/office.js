@@ -140,54 +140,49 @@ function offKbd(c, accent) {
   return cv;
 }
 
-/* ---------- the room behind each desk ---------- */
-function offShelf(g, x, y, w, kind) {
-  box(g, x, y + 16, w, 4, '#3a2a1e'); box(g, x, y + 16, w, 1, '#c9965c'); box(g, x, y + 19, w, 1, '#22160f');
-  g.globalAlpha = .22; box(g, x, y + 20, w, 3, '#000000'); g.globalAlpha = 1;
-  const r = rng(kind === 'physics' ? 91 : 57), cols = kind === 'physics' ? ['#8a4a4a', '#3f6f8a', '#c9a45a', '#5a7a5a', '#7a5a9a', '#c96f4a', '#d9d1ba', '#4a4a6a'] : ['#4a5fae', '#8a6cf7', '#3a8a8a', '#c9a45a', '#b04a6a', '#5a7a9a', '#d9d1ba'];
-  let cx = x + 4;
-  while (cx < x + w - 6) {
-    const bw = 4 + Math.floor(r() * 4), bh = 9 + Math.floor(r() * 7), col = cols[Math.floor(r() * cols.length)];
-    box(g, cx, y + 16 - bh, bw, bh, col); box(g, cx, y + 16 - bh, 1, bh, 'rgba(255,255,255,.2)'); box(g, cx + bw - 1, y + 16 - bh, 1, bh, 'rgba(0,0,0,.28)'); box(g, cx, y + 16 - bh + 3, bw, 1, 'rgba(255,255,255,.3)');
-    cx += bw + (r() > .82 ? 3 : 1);
-  }
-}
-function offWindowSky(kind) {
-  /* the view through the window, recoloured with the same palette as the ridge sky */
-  const sky = indexed(66, 70, (x, y) => 1 + clamp(Math.floor(Math.pow(y / 69, 1.1) * 12 + (bay(x, y) - .5) * 1.3), 0, 12));
-  const ridge = indexed(66, 70, (x, y) => {
-    const far = 52 - 7 * fbm((x + 9) * .045, 4, 3), near = 62 - 6 * fbm((x + 30) * .07, 9, 3) - 4 * Math.exp(-((x - (kind === 'physics' ? 44 : 20)) ** 2) / 60);
-    return y >= near ? 2 : y >= far ? 1 : 0;
+/* ---------- the room behind each desk ----------
+   Two wide windows look out on the same mountains as the walk: the walk's own Backdrop (world.js), with the
+   same ridges, clouds, stars, sun and moon by time of day, fitted to the windows. A wall post between them
+   carries the physics desk's diploma (and the software desk's clock). */
+const OWIN = [[14, 194], [260, 370]], OWY = 6, OWH = 94;
+let OFFVIEW;
+function officeView() {
+  if (OFFVIEW) return OFFVIEW;
+  const rl = (y, amp, f, seed, par, x = {}) => ({ y, amp, f, seed, par, loop: 960, ...x });
+  OFFVIEW = new Backdrop({
+    hor: OWH, sun: .78, moon: .76, seed: 35,
+    clouds: [{ x: 30, y: 6, w: 96, h: 28, v: 2.4, p: .05 }, { x: 190, y: 18, w: 62, h: 18, v: 1.6, p: .04 }, { x: 310, y: 2, w: 104, h: 32, v: 3, p: .07 }],
+    ridges: [rl(22, 26, .009, 4, .03, { h: 78 }), rl(31, 25, .012, 14, .07, { h: 74 }), rl(41, 23, .016, 24, .13, { h: 66 }), rl(52, 19, .02, 33, .22, { h: 58, haze: .4 }), rl(63, 13, .028, 43, .36, { h: 44, trees: 4, haze: .25 })]
   });
-  return { sky, ridge };
+  return OFFVIEW;
 }
 function offRoom(kind) {
   const P = kind === 'physics'
-    ? { wa: hex('#5b7f73'), wb: hex('#43635b'), ws: hex('#72998c'), ra: '#8db3a3', rb: '#6c9284', rc: '#33524a', fa: hex('#77615a'), fb: hex('#58463f') }
-    : { wa: hex('#4d5985'), wb: hex('#394369'), ws: hex('#61719f'), ra: '#7c8cc0', rb: '#59689a', rc: '#2b3556', fa: hex('#3c4668'), fb: hex('#2a3350') };
-  const c = mk(384, 216), g = c.g, X0 = 30, Y0 = 14, X1 = 96, Y1 = 84, RY = 96, FL = 152;
+    ? { wa: hex('#5b7f73'), wb: hex('#43635b'), ws: hex('#72998c'), fa: hex('#77615a'), fb: hex('#58463f') }
+    : { wa: hex('#4d5985'), wb: hex('#394369'), ws: hex('#61719f'), fa: hex('#3c4668'), fb: hex('#2a3350') };
+  const c = mk(384, 216), g = c.g, FL = 152, fr = ['#fff6df', '#e3d6b4', '#b5a47e', '#3a2f20'];
   paint(c, (x, y) => {
-    if (x >= X0 && x < X1 && y >= Y0 && y < Y1) return null;
+    if (OWIN.some(([a, b]) => x >= a && x < b && y >= OWY && y < OWY + OWH)) return null;
     if (y < FL) {
-      if (y >= RY && y < RY + 5) return hex(y === RY ? P.ra : y === RY + 4 ? P.rc : P.rb);
-      const v = clamp((y < RY ? y / RY : (y - RY) / (FL - RY)) * .85 + (bay(x, y) - .5) * .16, 0, 1);
+      const v = clamp(y / 150 * .85 + (bay(x, y) - .5) * .16, 0, 1);
       let col = mix(P.wa, P.wb, v);
       const off = x % 14; if (off === 0) col = mix(col, P.ws, .55); else if (off === 1) col = mix(col, P.ws, .25);
       return col;
     }
     return mix(P.fa, P.fb, clamp((y - FL) / 64 + (bay(x, y) - .5) * .15, 0, 1));
   });
-  /* window frame around the hole, muntins, sill */
-  const fr = ['#fff6df', '#e3d6b4', '#b5a47e', '#3a2f20'], ox = X0 - 6, oy = Y0 - 6, ow = X1 - X0 + 12, oh = Y1 - Y0 + 12;
-  box(g, ox - 1, oy - 1, ow + 2, oh + 2, fr[3]);
-  box(g, ox, oy, ow, oh, fr[1]); box(g, ox, oy, ow, 2, fr[0]); box(g, ox, oy, 2, oh, fr[0]); box(g, ox + ow - 2, oy + 2, 2, oh - 4, fr[2]); box(g, ox + 2, oy + oh - 2, ow - 4, 2, fr[2]);
-  box(g, ox + 4, oy + 4, X1 - X0, Y1 - Y0, fr[3]); /* hole edge to clear the middle */
-  g.clearRect(ox + 6, oy + 6, X1 - X0, Y1 - Y0);
-  const mx = (X0 + X1) >> 1, my = (Y0 + Y1) >> 1;
-  box(g, mx - 2, Y0, 4, Y1 - Y0, fr[1]); box(g, mx - 2, Y0, 1, Y1 - Y0, fr[0]); box(g, mx + 1, Y0, 1, Y1 - Y0, fr[2]);
-  box(g, X0, my - 2, X1 - X0, 4, fr[1]); box(g, X0, my - 2, X1 - X0, 1, fr[0]); box(g, X0, my + 1, X1 - X0, 1, fr[2]);
-  box(g, X0 - 12, Y1 + 6, X1 - X0 + 24, 5, fr[1]); box(g, X0 - 12, Y1 + 6, X1 - X0 + 24, 1, fr[0]); box(g, X0 - 12, Y1 + 10, X1 - X0 + 24, 2, fr[3]);
-  offShelf(g, 296, 26, 76, kind); offShelf(g, 296, 62, 76, kind);
+  /* frame bands around each pane, muntins, and a sill on the back edge of the desk; the glass stays clear */
+  for (const [a, b] of OWIN) {
+    const ox = a - 5, oy = OWY - 5, ow = b - a + 10, oh = OWH + 10, mx = (a + b) >> 1, my = OWY + (OWH >> 1);
+    box(g, ox - 1, oy - 1, ow + 2, 1, fr[3]); box(g, ox - 1, oy + oh, ow + 2, 1, fr[3]); box(g, ox - 1, oy, 1, oh, fr[3]); box(g, ox + ow, oy, 1, oh, fr[3]);
+    box(g, ox, oy, ow, 5, fr[1]); box(g, ox, oy, ow, 2, fr[0]);
+    box(g, ox, OWY + OWH, ow, 5, fr[1]); box(g, ox, OWY + OWH + 3, ow, 2, fr[2]);
+    box(g, ox, oy + 5, 5, oh - 10, fr[1]); box(g, ox, oy + 5, 2, oh - 10, fr[0]);
+    box(g, b, oy + 5, 5, oh - 10, fr[1]); box(g, b + 3, oy + 5, 2, oh - 10, fr[2]);
+    box(g, mx - 1, OWY, 3, OWH, fr[1]); box(g, mx - 1, OWY, 1, OWH, fr[0]); box(g, mx + 1, OWY, 1, OWH, fr[2]);
+    box(g, a, my - 1, b - a, 3, fr[1]); box(g, a, my - 1, b - a, 1, fr[0]); box(g, a, my + 1, b - a, 1, fr[2]);
+    box(g, a - 9, OWY + OWH + 4, b - a + 18, 4, fr[1]); box(g, a - 9, OWY + OWH + 4, b - a + 18, 1, fr[0]); box(g, a - 9, OWY + OWH + 7, b - a + 18, 2, fr[2]);
+  }
   return c;
 }
 /* the desk: a surface seen slightly from above, with a front lip, apron and legs */
@@ -227,16 +222,15 @@ function officeArt() {
       room: offRoom('physics'), desk: offDesk('physics'), folder: offFolder(), notebook: offNotebook('#2f7f86', '#5fb3b6'),
       crt: offCRT(['#f6f0dc', '#d9d1ba', '#a69c84', '#6e6654', '#2a2418']), octo: offOcto(), scholar: offScholar(),
       mug: offMug(['#f08a72', '#d8584a', '#a83e3a', '#5e2320']), kbd: offKbd(['#f7f1de', '#d1c9b2', '#8f8672'], '#d8584a'),
-      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990']), sky: offWindowSky('physics')
+      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990'])
     },
     software: {
       room: offRoom('software'), desk: offDesk('software'), folder: offFolder(), notebook: offNotebook('#5a4ab8', '#8a7ce0'),
       crt: offCRT(['#4e5882', '#363e63', '#232a48', '#161b33', '#0a0d1c']), octo: offOcto(), clock: offClock(), duck: offDuck(),
       mug: offMug(['#7fb4f0', '#3f7fd0', '#2a5ea8', '#173060']), kbd: offKbd(['#39446e', '#232a4a', '#12162c'], '#33d29a'),
-      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990']), sky: offWindowSky('software')
+      lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990'])
     }
   };
-  for (const k in OFFCACHE) { OFFCACHE[k].octo = OFFCACHE[k].octo || offOcto(); }
   return OFFCACHE;
 }
 
@@ -254,15 +248,26 @@ function makeOffice(kind) {
   return {
     hot,
     hit: (x, y) => hot.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null,
+    /* the view through the windows: drawn on the sky layer, before the room, so the room's light never dims it */
+    sky(t, p, cam) {
+      const back = officeView();
+      if (back.pal !== p) { back.repaint(p); back.pal = p; }
+      G.save();
+      G.beginPath();
+      for (const [a, b] of OWIN) G.rect(a * S, OWY * S, (b - a) * S, OWH * S);
+      G.clip();
+      G.translate(OWIN[0][0] * S, OWY * S);
+      put(back.sky, 0, 0);
+      if (p.star > .02) for (const st of back.stars) { const a = p.star * (.35 + .65 * st.b) * (.7 + .3 * Math.sin(t * (1 + st.b * 2) + st.p)); G.globalAlpha = clamp(a, 0, 1); const X = mod(st.x - cam.x * .02, VW); R(X, st.y, 1, 1, '#eaf0ff'); if (st.big) { G.globalAlpha = clamp(a * .4, 0, 1); R(X - 1, st.y, 3, 1, '#bcd0ff'); R(X, st.y - 1, 1, 3, '#bcd0ff'); } } G.globalAlpha = 1;
+      /* the sun and moon keep to the left window, where they stay in view on a phone too */
+      const sx = 136, sy = lerp(24, 86, ss(0, .62, p.t)) + (p.t > .6 ? (p.t - .6) * 160 : 0);
+      if (p.t < .72) { G.globalCompositeOperation = 'lighter'; halo(G, '#ffcf80', sx, sy, 62, .34); halo(G, '#fff0c0', sx, sy, 20, .4); G.globalCompositeOperation = 'source-over'; R(sx - 7, sy - 4, 14, 8, css(p.sun)); R(sx - 4, sy - 7, 8, 14, css(p.sun)); R(sx - 6, sy - 6, 12, 12, css(p.sun)); }
+      const mk1 = ss(.6, .98, p.t); if (mk1 > 0) { const my = lerp(OWH * .8, 20, mk1), mx = 162; G.globalCompositeOperation = 'lighter'; halo(G, '#8fb0ff', mx, my, 46, .38 * mk1); G.globalCompositeOperation = 'source-over'; put(MOON, mx - 9, my - 9); }
+      for (const c of back.clouds) put(c.cv, mod(c.x + t * c.v - cam.x * c.p + c.w, VW + c.w * 1.4) - c.w * 1.2, c.y - cam.y * c.p);
+      for (const r of back.rl) for (let X = -mod(cam.wx * r.par + cam.x * r.par, r.loop); X < VW; X += r.loop) put(r.cv, X, r.y - cam.y * r.par);
+      G.restore();
+    },
     draw(t, p, still) {
-      const sky = A.sky;
-      sky.sky.tint(Array.from({ length: 13 }, (_, i) => ramp(p.sky, i / 12)));
-      put(sky.sky, 30, 14);
-      sky.ridge.tint([ramp(p.ridge, .25), ramp(p.ridge, .55), ramp(p.ridge, .9)]);
-      put(sky.ridge, 30, 14);
-      if (p.t < .8) { const sx = 30 + lerp(50, 14, clamp(p.t * 1.25, 0, 1)), sy = 14 + lerp(10, 50, clamp(p.t * 1.5, 0, 1)); R(sx - 3, sy - 3, 6, 6, css(p.sun)); R(sx - 2, sy - 4, 4, 8, css(p.sun)); R(sx - 4, sy - 2, 8, 4, css(p.sun)); }
-      if (p.star > .08) { for (let i = 0; i < 16; i++) { const sx = 31 + Math.floor(h2(i, 1, 8) * 64), sy = 15 + Math.floor(h2(i, 2, 8) * 34); if (p.star * (.5 + .5 * Math.sin(t * 2 + i)) > .2) R(sx, sy, 1, 1, '#e8ecff'); } }
-      if (p.star > .3) { const mx = 42, my = 28; R(mx - 2, my - 3, 5, 6, '#f4f1dc'); R(mx - 3, my - 2, 7, 4, '#f4f1dc'); R(mx + 1, my - 2, 2, 2, '#cfd4f4'); }
       put(A.room, 0, 0);
       put(A.desk, 0, 0);
       shadow(156, 136, 27, 4, .24); shadow(212, 134, 30, 4, .26); shadow(247, 136, 9, 3, .22); shadow(268, 136, 15, 4, .24);
@@ -284,7 +289,7 @@ function makeOffice(kind) {
       const o = [{ x: 212, y: 94, r: 104, c: c1, i: .40 + .5 * k }, { x: 212, y: 94, r: 40, c: c2, i: .28 + .45 * k }];
       /* the lamp comes on as the evening draws in; the window gives some light of its own */
       if (k > .02) o.push({ x: 265, y: 75, r: 168, c: '#ffcf8a', i: 1.05 * k, g: .3 }, { x: 265, y: 75, r: 44, c: '#fff0c0', i: .85 * k });
-      o.push({ x: 63, y: 49, r: 120, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .22 + .2 * k });
+      o.push({ x: 104, y: 52, r: 150, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .18 + .16 * k }, { x: 315, y: 52, r: 110, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .16 + .14 * k });
       return o;
     }
   };

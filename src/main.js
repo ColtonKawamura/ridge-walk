@@ -136,6 +136,7 @@ function start(root) {
     G = main;
     base();
     if (!desk) ridge.sky(cam, t, p);
+    else offices[st.open].sky(t, p, { x: 0, y: 0, wx: ridge.wx });
     /* everything light falls on gets its own layer, is multiplied by the light, then glows a little */
     f.setTransform(1, 0, 0, 1, 0, 0);
     f.clearRect(0, 0, W, H);

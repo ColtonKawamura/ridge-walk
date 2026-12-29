@@ -11,7 +11,7 @@
 | `src/ridge.js` | The scene: the looping trail, the two stops, who walks where, the boy's branch, the lamps |
 | `src/packing.js` | The grain simulation on the physics screen |
 | `src/board.js` | The task board on the software screen |
-| `src/office.js` | The two desk rooms up close: their pixel-art furniture, the animated monitor on each, the things that can be pointed at and their hotspots |
+| `src/office.js` | The two desk rooms up close: their pixel-art furniture, the animated monitor on each, the things that can be pointed at and their hotspots, and the windows, which look onto the walk's own mountains (`officeView`) |
 | `src/main.js` | The page: pointing, clicking, the desk room, the page over it, the time bar, the frame loop |
 | `scene.css` | Styles, all under `.rw-on` |
 | `scene.js` | Built from `src/` by `build.mjs`. Committed, because Pages serves this repo as it is. Never edited by hand |
@@ -51,6 +51,7 @@ At a desk room the same lighting applies to the room; the family waits on the ri
 - **The grains settle a few steps per frame** while the family walks, so opening the physics desk does not freeze the page.
 - **People are drawn after the highlight**, so it never covers a face.
 - **State:** `st.open` is the desk you are at (null on the ridge); `st.page` is the list open over it (`projects`, `posts`, or null while looking at the room). Escape clears `st.page` first, then `st.open`. Hotspots for a room live in `makeOffice(kind).hot`, in art pixels.
+- **The desk windows show the walk's own mountains.** `officeView()` is a `Backdrop` (world.js) with the walk's ridge seeds and frequencies, its cloud shapes and the same palettes, fitted vertically to the window height (`OWH`), and scrolled by `ridge.wx` so the view is the piece of trail where the family stopped. `makeOffice(kind).sky` draws it on the sky layer, clipped to the panes, before the room, so the room's light map never dims it. The sun and moon sit in the left pane, which stays in view on a phone.
 
 ## Deploy
 
