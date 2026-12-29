@@ -135,13 +135,12 @@ function start(root) {
     const { t, pal: p } = st, W = canvas.width, H = canvas.height, f = fg.g, m = lm.g, desk = atDesk(), lights = desk ? offices[st.open].lights(t, p) : ridge.lights(t, p);
     G = main;
     base();
-    if (!desk) ridge.sky(cam, t, p);
-    else offices[st.open].sky(t, p, { x: 0, y: 0, wx: ridge.wx });
+    ridge.sky(cam, t, p);
     /* everything light falls on gets its own layer, is multiplied by the light, then glows a little */
     f.setTransform(1, 0, 0, 1, 0, 0);
     f.clearRect(0, 0, W, H);
     G = f;
-    if (desk) { base(); offices[st.open].draw(t, p, still); }
+    if (desk) { base(); offices[st.open].draw(t, p, still, ridge); }
     else { base(-cam.x, -cam.y); ridge.mark = st.hov ? st.hov.k : null; ridge.draw(cam, t); }
     m.globalCompositeOperation = 'source-over';
     m.fillStyle = css(p.amb);

@@ -140,49 +140,37 @@ function offKbd(c, accent) {
   return cv;
 }
 
-/* ---------- the room behind each desk ----------
-   Two wide windows look out on the same mountains as the walk: the walk's own Backdrop (world.js), with the
-   same ridges, clouds, stars, sun and moon by time of day, fitted to the windows. A wall post between them
-   carries the physics desk's diploma (and the software desk's clock). */
-const OWIN = [[14, 194], [260, 370]], OWY = 6, OWH = 94;
-let OFFVIEW;
-function officeView() {
-  if (OFFVIEW) return OFFVIEW;
-  const rl = (y, amp, f, seed, par, x = {}) => ({ y, amp, f, seed, par, loop: 960, ...x });
-  OFFVIEW = new Backdrop({
-    hor: OWH, sun: .78, moon: .76, seed: 35,
-    clouds: [{ x: 30, y: 6, w: 96, h: 28, v: 2.4, p: .05 }, { x: 190, y: 18, w: 62, h: 18, v: 1.6, p: .04 }, { x: 310, y: 2, w: 104, h: 32, v: 3, p: .07 }],
-    ridges: [rl(22, 26, .009, 4, .03, { h: 78 }), rl(31, 25, .012, 14, .07, { h: 74 }), rl(41, 23, .016, 24, .13, { h: 66 }), rl(52, 19, .02, 33, .22, { h: 58, haze: .4 }), rl(63, 13, .028, 43, .36, { h: 44, trees: 4, haze: .25 })]
-  });
-  return OFFVIEW;
-}
-function offRoom(kind) {
-  const P = kind === 'physics'
-    ? { wa: hex('#5b7f73'), wb: hex('#43635b'), ws: hex('#72998c'), fa: hex('#77615a'), fb: hex('#58463f') }
-    : { wa: hex('#4d5985'), wb: hex('#394369'), ws: hex('#61719f'), fa: hex('#3c4668'), fb: hex('#2a3350') };
-  const c = mk(384, 216), g = c.g, FL = 152, fr = ['#fff6df', '#e3d6b4', '#b5a47e', '#3a2f20'];
-  paint(c, (x, y) => {
-    if (OWIN.some(([a, b]) => x >= a && x < b && y >= OWY && y < OWY + OWH)) return null;
-    if (y < FL) {
-      const v = clamp(y / 150 * .85 + (bay(x, y) - .5) * .16, 0, 1);
-      let col = mix(P.wa, P.wb, v);
-      const off = x % 14; if (off === 0) col = mix(col, P.ws, .55); else if (off === 1) col = mix(col, P.ws, .25);
-      return col;
-    }
-    return mix(P.fa, P.fb, clamp((y - FL) / 64 + (bay(x, y) - .5) * .15, 0, 1));
-  });
-  /* frame bands around each pane, muntins, and a sill on the back edge of the desk; the glass stays clear */
-  for (const [a, b] of OWIN) {
-    const ox = a - 5, oy = OWY - 5, ow = b - a + 10, oh = OWH + 10, mx = (a + b) >> 1, my = OWY + (OWH >> 1);
-    box(g, ox - 1, oy - 1, ow + 2, 1, fr[3]); box(g, ox - 1, oy + oh, ow + 2, 1, fr[3]); box(g, ox - 1, oy, 1, oh, fr[3]); box(g, ox + ow, oy, 1, oh, fr[3]);
-    box(g, ox, oy, ow, 5, fr[1]); box(g, ox, oy, ow, 2, fr[0]);
-    box(g, ox, OWY + OWH, ow, 5, fr[1]); box(g, ox, OWY + OWH + 3, ow, 2, fr[2]);
-    box(g, ox, oy + 5, 5, oh - 10, fr[1]); box(g, ox, oy + 5, 2, oh - 10, fr[0]);
-    box(g, b, oy + 5, 5, oh - 10, fr[1]); box(g, b + 3, oy + 5, 2, oh - 10, fr[2]);
-    box(g, mx - 1, OWY, 3, OWH, fr[1]); box(g, mx - 1, OWY, 1, OWH, fr[0]); box(g, mx + 1, OWY, 1, OWH, fr[2]);
-    box(g, a, my - 1, b - a, 3, fr[1]); box(g, a, my - 1, b - a, 1, fr[0]); box(g, a, my + 1, b - a, 1, fr[2]);
-    box(g, a - 9, OWY + OWH + 4, b - a + 18, 4, fr[1]); box(g, a - 9, OWY + OWH + 4, b - a + 18, 1, fr[0]); box(g, a - 9, OWY + OWH + 7, b - a + 18, 2, fr[2]);
+/* ---------- the bench behind each desk ----------
+   The desks stand in the open under the walk's own shelters: no walls, no room. The roof, posts, beam and
+   hanging sign are drawn close up in the walk's shelter colours; behind them the walk's scenery (the same
+   Backdrop, pine belt, path, posts and trees) is drawn at the same scroll, so the desk view is the spot on
+   the trail where the family stopped. */
+function offShelter(kind) {
+  const c = mk(384, 216), g = c.g;
+  const c1 = kind === 'physics' ? '#a8503f' : '#4a5178', c2 = kind === 'physics' ? '#7c3630' : '#2b2f48';
+  /* shingled gable roof, rows widening from the ridge pole down to the beam */
+  for (let j = 0; j < 26; j++) {
+    const half = 22 + j * 6.9;
+    box(g, Math.round(192 - half - 1), j, Math.round(half * 2 + 2), 1, '#24142e');
+    box(g, Math.round(192 - half), j, Math.round(half * 2), 1, j % 5 === 4 ? c2 : c1);
+    if (j % 5 < 4) for (let i = -half + 6 + ((j / 5) & 1) * 5; i < half - 4; i += 10) box(g, Math.round(192 + i), j, 1, 1, c2);
   }
+  /* beam */
+  box(g, 0, 26, 384, 1, '#24142e'); box(g, 0, 27, 384, 4, '#b98552'); box(g, 0, 27, 384, 1, '#e0b47c'); box(g, 0, 30, 384, 1, '#5e3c2c');
+  /* posts, running to the ground, with diagonal braces up to the beam */
+  for (const [x, d] of [[30, 1], [339, -1]]) {
+    box(g, x - 1, 26, 17, 190, '#24142e'); box(g, x, 31, 15, 185, '#8a5f42'); box(g, x, 31, 3, 185, '#c08a58'); box(g, x + 12, 31, 3, 185, '#4a2f24');
+    line(g, x + 7 + 8 * d, 64, x + 7 + 38 * d, 31, '#24142e', 6);
+    line(g, x + 7 + 8 * d, 64, x + 7 + 38 * d, 31, '#8a5f42', 4);
+  }
+  return c;
+}
+/* the hanging sign, close up: the walk's sign text at one and a half times the size */
+function offSignClose(s) {
+  const tw = Math.round((textW(s) + 2) * 1.5), th = Math.round(9 * 1.5), w = tw + 12, h = th + 10;
+  const c = mk(w, h), g = c.g;
+  box(g, 0, 0, w, h, '#24142e'); box(g, 1, 1, w - 2, h - 2, '#b98552'); box(g, 1, 1, w - 2, 2, '#e0b47c'); box(g, 1, h - 3, w - 2, 2, '#7a4f30');
+  g.drawImage(text(s, '#fff4d8', { out: '#5a3724' }), 6, 5, (textW(s) + 2) * 1.5, 9 * 1.5);
   return c;
 }
 /* the desk: a surface seen slightly from above, with a front lip, apron and legs */
@@ -219,13 +207,13 @@ function officeArt() {
   if (OFFCACHE) return OFFCACHE;
   OFFCACHE = {
     physics: {
-      room: offRoom('physics'), desk: offDesk('physics'), folder: offFolder(), notebook: offNotebook('#2f7f86', '#5fb3b6'),
+      shelter: offShelter('physics'), sign: offSignClose('PHYSICS'), desk: offDesk('physics'), folder: offFolder(), notebook: offNotebook('#2f7f86', '#5fb3b6'),
       crt: offCRT(['#f6f0dc', '#d9d1ba', '#a69c84', '#6e6654', '#2a2418']), octo: offOcto(), scholar: offScholar(),
       mug: offMug(['#f08a72', '#d8584a', '#a83e3a', '#5e2320']), kbd: offKbd(['#f7f1de', '#d1c9b2', '#8f8672'], '#d8584a'),
       lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990'])
     },
     software: {
-      room: offRoom('software'), desk: offDesk('software'), folder: offFolder(), notebook: offNotebook('#5a4ab8', '#8a7ce0'),
+      shelter: offShelter('software'), sign: offSignClose('SOFTWARE'), desk: offDesk('software'), folder: offFolder(), notebook: offNotebook('#5a4ab8', '#8a7ce0'),
       crt: offCRT(['#4e5882', '#363e63', '#232a48', '#161b33', '#0a0d1c']), octo: offOcto(), clock: offClock(), duck: offDuck(),
       mug: offMug(['#7fb4f0', '#3f7fd0', '#2a5ea8', '#173060']), kbd: offKbd(['#39446e', '#232a4a', '#12162c'], '#33d29a'),
       lamp: offLamp(['#a8a3c9', '#3d3758', '#6e6990'])
@@ -241,38 +229,26 @@ function makeOffice(kind) {
     { k: 'projects', x: 133, y: 100, w: 46, h: 36 },
     { k: 'posts', x: 207, y: 150, w: 44, h: 24 },
     { k: 'github', x: 133, y: 145, w: 20, h: 28 },
-    ...(phys ? [{ k: 'scholar', x: 204, y: 10, w: 46, h: 52 }] : [])
+    ...(phys ? [{ k: 'scholar', x: 133, y: 54, w: 46, h: 46 }] : [])
   ];
   /* the screen sits at (190, 77), 44 x 36 art pixels */
   const SX = 190, SY = 77;
   return {
     hot,
     hit: (x, y) => hot.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null,
-    /* the view through the windows: drawn on the sky layer, before the room, so the room's light never dims it */
-    sky(t, p, cam) {
-      const back = officeView();
-      if (back.pal !== p) { back.repaint(p); back.pal = p; }
-      G.save();
-      G.beginPath();
-      for (const [a, b] of OWIN) G.rect(a * S, OWY * S, (b - a) * S, OWH * S);
-      G.clip();
-      G.translate(OWIN[0][0] * S, OWY * S);
-      put(back.sky, 0, 0);
-      if (p.star > .02) for (const st of back.stars) { const a = p.star * (.35 + .65 * st.b) * (.7 + .3 * Math.sin(t * (1 + st.b * 2) + st.p)); G.globalAlpha = clamp(a, 0, 1); const X = mod(st.x - cam.x * .02, VW); R(X, st.y, 1, 1, '#eaf0ff'); if (st.big) { G.globalAlpha = clamp(a * .4, 0, 1); R(X - 1, st.y, 3, 1, '#bcd0ff'); R(X, st.y - 1, 1, 3, '#bcd0ff'); } } G.globalAlpha = 1;
-      /* the sun and moon keep to the left window, where they stay in view on a phone too */
-      const sx = 136, sy = lerp(24, 86, ss(0, .62, p.t)) + (p.t > .6 ? (p.t - .6) * 160 : 0);
-      if (p.t < .72) { G.globalCompositeOperation = 'lighter'; halo(G, '#ffcf80', sx, sy, 62, .34); halo(G, '#fff0c0', sx, sy, 20, .4); G.globalCompositeOperation = 'source-over'; R(sx - 7, sy - 4, 14, 8, css(p.sun)); R(sx - 4, sy - 7, 8, 14, css(p.sun)); R(sx - 6, sy - 6, 12, 12, css(p.sun)); }
-      const mk1 = ss(.6, .98, p.t); if (mk1 > 0) { const my = lerp(OWH * .8, 20, mk1), mx = 162; G.globalCompositeOperation = 'lighter'; halo(G, '#8fb0ff', mx, my, 46, .38 * mk1); G.globalCompositeOperation = 'source-over'; put(MOON, mx - 9, my - 9); }
-      for (const c of back.clouds) put(c.cv, mod(c.x + t * c.v - cam.x * c.p + c.w, VW + c.w * 1.4) - c.w * 1.2, c.y - cam.y * c.p);
-      for (const r of back.rl) for (let X = -mod(cam.wx * r.par + cam.x * r.par, r.loop); X < VW; X += r.loop) put(r.cv, X, r.y - cam.y * r.par);
-      G.restore();
-    },
-    draw(t, p, still) {
-      put(A.room, 0, 0);
+    draw(t, p, still, ridge) {
+      /* the walk's own scenery at the same scroll: pine belt, path, posts and big trees (not the small benches) */
+      const sc = ridge.scenery(), wx = ridge.wx, at = x => mod(x - wx + 260, 960) - 260;
+      for (let X = -mod(wx * .55, 960); X < VW + 20; X += 960) put(sc.mid, X, 92);
+      for (let X = -mod(wx, 960); X < VW + 20; X += 960) put(sc.path, X, 152);
+      for (const o of sc.objs) if (!o.bench) { const X = at(o.x); if (X > -120 && X < VW + 20) put(o.cv, X, o.y); }
+      put(A.shelter, 0, 0);
+      put(A.sign, Math.round(192 - A.sign.width / 2), 29);
+      if (!phys) put(A.clock, 240, 32);
+      if (phys) put(A.scholar, 133, 54);
       put(A.desk, 0, 0);
       shadow(156, 136, 27, 4, .24); shadow(212, 134, 30, 4, .26); shadow(247, 136, 9, 3, .22); shadow(268, 136, 15, 4, .24);
       shadow(143, 173, 13, 4, .24); shadow(180, 171, 26, 4, .22); shadow(229, 175, 25, 4, .24);
-      if (phys) put(A.scholar, 204, 10); else { put(A.clock, 216, 14); }
       put(A.folder, 133, 100);
       put(A.crt, 183, 70);
       if (phys) screenPhysicsClose(SX, SY, t); else screenSoftwareClose(SX, SY, t);
@@ -287,9 +263,8 @@ function makeOffice(kind) {
     lights(t, p) {
       const k = p.art, c1 = phys ? '#5fe8c0' : '#7f9cff', c2 = phys ? '#d8fff0' : '#dfe6ff';
       const o = [{ x: 212, y: 94, r: 104, c: c1, i: .40 + .5 * k }, { x: 212, y: 94, r: 40, c: c2, i: .28 + .45 * k }];
-      /* the lamp comes on as the evening draws in; the window gives some light of its own */
-      if (k > .02) o.push({ x: 265, y: 75, r: 168, c: '#ffcf8a', i: 1.05 * k, g: .3 }, { x: 265, y: 75, r: 44, c: '#fff0c0', i: .85 * k });
-      o.push({ x: 104, y: 52, r: 150, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .18 + .16 * k }, { x: 315, y: 52, r: 110, c: p.t < .5 ? '#ffedc4' : '#8fb0ff', i: .16 + .14 * k });
+      /* the lamp comes on as the evening draws in, and the bench lantern under the sign with it */
+      if (k > .02) o.push({ x: 265, y: 75, r: 168, c: '#ffcf8a', i: 1.05 * k, g: .3 }, { x: 265, y: 75, r: 44, c: '#fff0c0', i: .85 * k }, { x: 192, y: 46, r: 110, c: '#ffcf90', i: .5 * k, g: .2 });
       return o;
     }
   };
