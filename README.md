@@ -23,8 +23,12 @@ Handy addresses: `?light=60` pins the time of day (0 afternoon, 100 night), `?fp
 
 <main id="ridge-walk">
   <h1>…</h1>
-  <section data-desk="physics"><h2>…</h2><ul>…links…</ul></section>
-  <section data-desk="software"><h2>…</h2><ul>…links…</ul></section>
+  <section data-desk="physics">
+    <h2>Physics</h2>
+    <h3>Projects</h3> <ul>…links…</ul>
+    <h3>Blog posts</h3> <ul>…links…</ul>
+  </section>
+  <section data-desk="software">…the same…</section>
   <nav aria-label="Site">…links…</nav>
 </main>
 ```

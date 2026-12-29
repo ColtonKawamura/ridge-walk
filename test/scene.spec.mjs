@@ -55,13 +55,32 @@ for (const kind of DESKS) {
     await (hasTouch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
     await expect.poll(() => open(page)).toBe(kind);
     const desk = page.locator(`[data-desk="${kind}"]`);
-    await expect(desk.getByRole('heading')).toBeVisible();
+    await expect(desk.getByRole('heading', { level: 2 })).toBeVisible();
     for (const link of await desk.getByRole('link').all()) await expect(link).toHaveAttribute('href', /^(\/|https:\/\/)/);
     await desk.getByRole('button', { name: /stand up/i }).click();
     await expect.poll(() => open(page)).toBeNull();
     expect(problems).toEqual([]);
   });
 }
+
+test('each desk lists projects and blog posts, and the way out stays on screen', async ({ page }) => {
+  await start(page);
+  for (const kind of DESKS) {
+    const desk = page.locator(`[data-desk="${kind}"]`), out = desk.getByRole('button', { name: /stand up/i });
+    await desk.getByRole('link').first().focus();
+    await expect.poll(() => open(page)).toBe(kind);
+    await expect(desk.getByRole('heading', { level: 3 })).toHaveText(['Projects', 'Blog posts']);
+    await expect(out).toBeInViewport({ ratio: 1 });
+    /* a trial click scrolls to the link and fails if anything covers it */
+    for (const link of await desk.getByRole('link').all()) await link.click({ trial: true });
+    await desk.locator('.rw-lists').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+    await expect(desk.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
+    await expect(desk.locator('.rw-lists')).not.toHaveClass(/rw-more/);
+    await expect(out).toBeInViewport({ ratio: 1 });
+    await out.click();
+    await expect.poll(() => open(page)).toBeNull();
+  }
+});
 
 test('Escape stands you up', async ({ page }) => {
   await start(page);
@@ -147,14 +166,14 @@ test('if the scene cannot load, the plain page is there instead', async ({ page 
   await page.route('**/scene.js', (r) => r.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible(AT_ONCE);
-  await expect(page.getByRole('link', { name: 'Proximity to Jamming' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Proximity to Jamming' }).first()).toBeVisible();
 });
 
 test('if the scene breaks while starting, the plain page is there instead', async ({ page }) => {
   await page.addInitScript(() => { window.ResizeObserver = undefined; HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible(AT_ONCE);
-  await expect(page.getByRole('link', { name: 'Proximity to Jamming' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Proximity to Jamming' }).first()).toBeVisible();
   await expect(page.locator('.rw-frame')).toHaveCount(0);
 });
 

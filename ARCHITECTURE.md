@@ -23,8 +23,8 @@
 
 The page supplies plain HTML and `scene.js` upgrades it:
 
-- `#ridge-walk` holds an `h1`, one `<section data-desk="physics|software">` per desk (an `h2` and a list of links), and a `nav`.
-- Each section becomes the screen you see when you sit down. Its links stay in the document the whole time, so a keyboard or screen reader reaches them; focusing one opens its desk.
+- `#ridge-walk` holds an `h1`, one `<section data-desk="physics|software">` per desk, and a `nav`. A section is an `h2` with the desk's name, then an `h3` and a list of links for each kind of thing on it.
+- Each section becomes the screen you see when you sit down: the `h2` stays at the top, everything after it scrolls, and the script adds the monitor and the "Stand up" button. Its links stay in the document the whole time, so a keyboard or screen reader reaches them; focusing one opens its desk.
 - `rw-wait` on `<html>` hides the page while the scene loads. The script removes it whether it succeeds or fails, the script tag's `onerror` removes it if the file is missing, and a timer in the page removes it after 4 seconds.
 - `rw-on` on `#ridge-walk` means the scene is running. Without it no style in `scene.css` applies.
 

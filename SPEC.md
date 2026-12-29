@@ -16,6 +16,8 @@ Status: draft until the maintainer confirms it.
 | R8 | It works on a phone, upright and on its side, with one tap to open a desk and no sideways scrolling. | Approved plan, 2026-12-29 | The `android` and `iphone` test projects; "a phone on its side" |
 | R9 | Visitors who ask their system for less motion get a still picture. | Proposed by the agent, not yet confirmed | "nothing moves for visitors who ask for less motion" |
 | R10 | No runtime dependencies and no requests to other sites. | Proposed by the agent, not yet confirmed | Review; `package.json` has test tools only |
+| R11 | Sitting down at a desk shows two sections you can scroll through: that subject's projects, then its blog posts. | Colton, 2026-12-29 | "each desk lists projects and blog posts" |
+| R12 | Pointing at the family shows "FAMILY" and "Father of three amazing kids and proud husband of a wonderful wife." | Colton, 2026-12-29 | By eye |
 
 ## Not goals
 

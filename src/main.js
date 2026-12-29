@@ -6,7 +6,7 @@ const STOPS = ['physics', 'software'];
 const CAPTIONS = {
   physics: ['PHYSICS DESK', ['Sound in wet sand, jammed grains,', 'and a trampoline made of paper.'], 'CLICK TO SIT DOWN'],
   software: ['SOFTWARE DESK', ["lun, Who's still in?, and the", 'tools I build around them.'], 'CLICK TO SIT DOWN'],
-  family: ['THE FAMILY', ['Five people, one ridge line.', 'Snacks at the next shelter.'], '']
+  family: ['FAMILY', ['Father of three amazing kids and', 'proud husband of a wonderful wife.'], '']
 };
 const NAME = { out: '#1a1238', grad: '#ffffff,#e4f0ff,#bcd8ff,#8fbcff,#6a9cf4,#4f7ce0,#3f62c4' };
 
@@ -111,7 +111,10 @@ function start(root) {
     view.x = clamp(Math.round(148 - view.w * .46), 0, VW - view.w);
     S = clamp(Math.ceil(r.height * (window.devicePixelRatio || 1) / VH - .15), 2, touch ? 4 : 6);
     const w = view.w * S, h = VH * S;
-    if (canvas.width !== w || canvas.height !== h) for (const c of [canvas, fg, lm]) { c.width = w; c.height = h; c.g.imageSmoothingEnabled = false; }
+    if (canvas.width === w && canvas.height === h) return;
+    for (const c of [canvas, fg, lm]) { c.width = w; c.height = h; c.g.imageSmoothingEnabled = false; }
+    /* resizing clears a canvas: draw again at once, or it shows blank for a frame */
+    if (st.pal && !st.open) render();
   }
   function glowAll(g, list, bloom) {
     g.setTransform(1, 0, 0, 1, -dp(view.x), 0);
@@ -238,7 +241,16 @@ function start(root) {
   const undo = () => { root.classList.remove('rw-on'); for (const [s, next] of home) root.insertBefore(s, next && next.parentNode === root ? next : root.querySelector('nav')); frame.remove(); };
   try {
     root.insertBefore(frame, first);
-    for (const k in desks) { const { section, parts, back } = desks[k], menu = el('div', 'rw-menu', {}, ...section.childNodes); section.classList.add('rw-desk'); menu.append(back); section.append(el('div', 'rw-crt', {}, ...parts), menu); stage.append(section); }
+    for (const k in desks) {
+      const { section, parts, back } = desks[k], title = section.querySelector('h2'), lists = el('div', 'rw-lists', {}, ...[...section.childNodes].filter((n) => n !== title));
+      /* only the lists scroll, so the way out never leaves the screen; they fade at the bottom while there is more to read */
+      const edge = () => lists.classList.toggle('rw-more', lists.scrollTop + lists.clientHeight < lists.scrollHeight - 4);
+      lists.addEventListener('scroll', edge, { passive: true });
+      new ResizeObserver(edge).observe(lists);
+      section.classList.add('rw-desk');
+      section.append(el('div', 'rw-crt', {}, ...parts), el('div', 'rw-menu', {}, title, lists, back));
+      stage.append(section);
+    }
     if (fps) root.append(fps);
     root.classList.add('rw-on');
     size();
