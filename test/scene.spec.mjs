@@ -22,7 +22,7 @@ const stop = async (page, kind) => {
   /* two frames, so the scene has been redrawn there before anyone asks where the stop is */
   await page.evaluate((k) => new Promise((drawn) => {
     const w = window.ridgeWalk;
-    w.ridge.wx = (k === 'physics' ? 250 : 730) + 34 - w.view.x - w.view.w / 2;
+    w.ridge.wx = ({ physics: 250, software: 730, cv: 540 }[k]) + 34 - w.view.x - w.view.w / 2;
     requestAnimationFrame(() => requestAnimationFrame(drawn));
   }), kind);
   return page.evaluate((k) => {
@@ -112,6 +112,24 @@ test('the octocat and the diploma open GitHub and Google Scholar in a new tab', 
     await page.locator('.rw-hike').click();
     await expect.poll(() => open(page)).toBeNull();
   }
+});
+
+test('the CV trail sign opens the CV in a new tab, and the plain row of links is hidden', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'the ridge is pointed at with a mouse');
+  await start(page);
+  /* the page's own row of links (its nav) stays in the page for the plain version, but the scene does not show it */
+  const box = await page.locator('#ridge-walk > nav').boundingBox();
+  expect(box.width).toBeLessThanOrEqual(1);
+  await page.evaluate(() => { window.__opened = []; window.open = (...a) => { window.__opened.push(a[0]); return null; }; });
+  const p = await stop(page, 'cv');
+  await page.mouse.move(p.x - 2, p.y);
+  await page.mouse.move(p.x, p.y);
+  await expect.poll(() => page.evaluate(() => window.ridgeWalk.st.hov && window.ridgeWalk.st.hov.k)).toBe('cv');
+  await page.mouse.click(p.x, p.y);
+  await expect.poll(() => page.evaluate(() => window.__opened.length)).toBe(1);
+  expect(await page.evaluate(() => window.__opened[0])).toMatch(/\/cv\/$/);
+  expect(await open(page)).toBeNull();
+  expect(problems).toEqual([]);
 });
 
 test('each desk page switches between projects and blog posts, and the ways out stay on screen', async ({ page }) => {

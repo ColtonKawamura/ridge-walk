@@ -1,6 +1,6 @@
 /* ---------- the ridge walk: a looping trail, two stops, and the family ---------- */
 function makeRidge() {
-  const SPEED = 26, s = { wx: 0, v: SPEED, ph: 0, hot: [], people: {}, mark: null, still: false }; let back, mid, path, objs, fore; const LOOP = 960, GY = 176, X1 = 250, X2 = 730;
+  const SPEED = 26, s = { wx: 0, v: SPEED, ph: 0, hot: [], people: {}, mark: null, still: false }; let back, mid, path, objs, fore; const LOOP = 960, GY = 176, X1 = 250, X2 = 730, CVX = 540;
   const shelter = (c1, c2, clock) => { const c = mk(96, 100), g = c.g; for (const x of [8, 82]) { box(g, x, 30, 5, 70, '#8a5f42'); box(g, x, 30, 1, 70, '#c08a58'); box(g, x + 4, 30, 1, 70, '#4a2f24'); } for (let j = 0; j < 26; j++) { const w = 10 + j * 1.46; box(g, 48 - w, 4 + j, w * 2, 1, '#24142e'); box(g, 49 - w, 4 + j, w * 2 - 2, 1, j % 5 === 4 ? c2 : c1); if (j % 5 < 4) for (let i = -w + 3 + ((j / 5) & 1) * 4; i < w - 2; i += 8) box(g, 48 + i, 4 + j, 1, 1, c2); } box(g, 0, 30, 96, 3, '#b98552'); box(g, 0, 32, 96, 1, '#5e3c2c'); if (clock) { box(g, 76, 33, 3, 4, '#c9a04e'); box(g, 77, 33, 1, 3, '#2a2140'); for (let y = 37; y <= 46; y++) for (let x = 72; x <= 82; x++) { const d = Math.hypot(x - 77.5, y - 41.5); if (d <= 4.0) box(g, x, y, 1, 1, d > 3.2 ? '#2a2140' : d > 2.4 ? '#c9a04e' : '#f4ecd4'); } box(g, 77, 39, 1, 3, '#2a2140'); box(g, 78, 41, 2, 1, '#2a2140'); } line(g, 12, 44, 22, 33, '#8a5f42', 2); line(g, 82, 44, 72, 33, '#8a5f42', 2); return c; };
   /* a crooked branch gripped at (x, y) and leaning by a: stem, two twigs, a few leaves, then the fist over it */
   const branch = (x, y, a) => {
@@ -22,6 +22,7 @@ function makeRidge() {
     for (let x = 0; x < LOOP; x += 33) if (!((x > X1 - 40 && x < X1 + 80) || (x > X2 - 40 && x < X2 + 80))) add(x, 156, post);
     const big = (x, sd) => { const c = mk(100, 176); trunk(c.g, 50, 58, 168, 8, 15, 4); trunk(c.g, 50, 162, 171, 15, 25); line(c.g, 52, 84, 76, 60, '#53372a', 3); tufts(c.g, 34, 68, 174, sd, ['#1d5a38', '#3c8a44', '#7fc05a']); c.g.drawImage(crown(98, 84, 32, sd), 1, 0); add(x, -8, c); }; big(20, 401); big(470, 402); big(600, 403); big(880, 404);
     add(X1 - 14, 72, shelter('#a8503f', '#7c3630'), 0, true); add(X2 - 14, 72, shelter('#4a5178', '#2b2f48', true), 0, true);
+    add(CVX, 125, trailSign());
     fore = mk(960, 60); r = rng(77); for (let i = 0; i < 14; i++) { const w = 60 + r() * 50, h = 24 + r() * 18; const b = blobs(Math.round(w), Math.round(h), [{ x: w * .25, y: h * .7, r: h * .55 }, { x: w * .55, y: h * .6, r: h * .6, z: 3 }, { x: w * .8, y: h * .75, r: h * .45, z: 2 }], ['#0b2230', '#10323a', '#174440', '#22583f'].map(hex), 500 + i); fore.g.drawImage(b, Math.round(i * 68 + r() * 26) % 860, Math.round(60 - h * .7)); }
     s.sP = signBoard('PHYSICS'); s.sS = signBoard('SOFTWARE');
   };
@@ -37,7 +38,8 @@ function makeRidge() {
     for (let X = -mod(s.wx * .55, 960); X < VW + 20; X += 960) put(mid, X, 92); for (let X = -mod(s.wx, 960); X < VW + 20; X += 960) put(path, X, 152);
     for (const o of objs) { const X = at(o.x); if (X > -120 && X < VW + 20) put(o.cv, X, o.y); }
     const a = at(X1), b = at(X2); if (a > -90 && a < VW + 20) { desk('physics', a, 172, t); put(s.sP, a + 7, 106); } if (b > -90 && b < VW + 20) { desk('software', b, 172, t); put(s.sS, b + 4, 106); }
-    s.hot = [{ k: 'physics', x: a - 12, y: 74, w: 92, h: 100, mx: a + 19, my: 136 }, { k: 'software', x: b - 12, y: 74, w: 92, h: 100, mx: b + 20, my: 138 }, { k: 'family', x: lerp(88, 104, tight), y: 134, w: lerp(130, 94, tight), h: 56 }].filter(h => h.x + h.w > view.x + 34 && h.x < view.x + view.w - 34);
+    const cv = at(CVX);
+    s.hot = [{ k: 'physics', x: a - 12, y: 74, w: 92, h: 100, mx: a + 19, my: 136 }, { k: 'software', x: b - 12, y: 74, w: 92, h: 100, mx: b + 20, my: 138 }, { k: 'cv', x: cv - 3, y: 122, w: 36, h: 52, mx: cv + 15, my: 140 }, { k: 'family', x: lerp(88, 104, tight), y: 134, w: lerp(130, 94, tight), h: 56 }].filter(h => h.x + h.w > view.x + 34 && h.x < view.x + view.w - 34);
     /* drawn here, before the people, so it never covers a face */
     const lit = s.mark && s.mark !== 'family' && s.hot.find(h => h.k === s.mark); if (lit) brackets(lit, t);
     const g = s.v / SPEED, ph = s.ph, bk = i => mod(t + i * 1.4, 3.8) < .14, on = g > .12, st = o => on ? walk(ph + (o.o || 0), g * (o.s || 1)) : { side: 1, al: [.1, .2], ar: [.05, .2], ll: [0, 0], lr: [.05, 0] }, bob = o => Math.abs(Math.cos(ph + o)) * 1.4 * g, wave = i => ({ al: [-.24, -.1], ar: [2.2, 2.7 + Math.sin(t * 8 + i) * .4], ll: [-.07, 0], lr: [.07, 0] });

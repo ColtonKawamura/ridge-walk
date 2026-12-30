@@ -239,6 +239,18 @@ Backdrop.prototype.draw = function (cam, t, p) {
 };
 const MOON = paint(mk(18, 18), (x, y) => { const dx = x - 8.5, dy = y - 8.5, d = dx * dx + dy * dy; if (d > 70) return null; const cr = [[-3, -2, 2.4], [2, 3, 2], [3, -3, 1.4], [-2, 4, 1.3]].some(q => (dx - q[0]) ** 2 + (dy - q[1]) ** 2 < q[2] * q[2]); const l = 1 - (dx + dy + 9) / 34 - (cr ? .16 : 0); return mix(hex('#8d9cc4'), hex('#fbf7e6'), clamp(Math.floor(l * 5) / 4, 0, 1)); });
 
+/* the CV trail post: a wooden arrow board on a post, standing beside the trail (the CV stop) */
+function trailSign() {
+  const c = mk(30, 48), g = c.g;
+  /* post */
+  box(g, 12, 15, 6, 32, '#24142e'); box(g, 13, 15, 4, 31, '#8a5f42'); box(g, 13, 15, 1, 31, '#c08a58'); box(g, 16, 15, 1, 31, '#4a2f24');
+  /* arrow board pointing down the trail, CV on it */
+  const b = maskArt(30, 18, (x, y) => { if (y < 1 || y > 16 || x < 2) return false; if (x <= 20) return true; const t = (x - 20) / 9; return t <= 1 && Math.abs(y - 8.5) <= 7 * (1 - t); }, { hi: '#e8c187', body: '#b98552', lo: '#7a4f30', line: '#24142e' });
+  g.drawImage(b, 0, 0);
+  g.drawImage(text('CV', '#fff4d8', { out: '#4a2f24' }), 5, 4);
+  for (let i = 0; i < 4; i++) { box(g, 19 + i, 5 + i, 1, 1, '#4a2f24'); box(g, 19 + i, 12 - i, 1, 1, '#4a2f24'); }
+  return c;
+}
 /* ---------- desks: static art + live screens ----------
    The trail bench carries the same things as the desk view close up: manila folder with its papers, CRT, mug
    and lamp in the back row; octocat, keyboard and open notebook in front; the physics desk's framed diploma
@@ -334,7 +346,7 @@ function brackets(h, t) { const q = 1.2 + Math.sin(t * 6) * 1.2, x0 = h.x - q, y
 
 /* ---------- the ridge walk: a looping trail, two stops, and the family ---------- */
 function makeRidge() {
-  const SPEED = 26, s = { wx: 0, v: SPEED, ph: 0, hot: [], people: {}, mark: null, still: false }; let back, mid, path, objs, fore; const LOOP = 960, GY = 176, X1 = 250, X2 = 730;
+  const SPEED = 26, s = { wx: 0, v: SPEED, ph: 0, hot: [], people: {}, mark: null, still: false }; let back, mid, path, objs, fore; const LOOP = 960, GY = 176, X1 = 250, X2 = 730, CVX = 540;
   const shelter = (c1, c2, clock) => { const c = mk(96, 100), g = c.g; for (const x of [8, 82]) { box(g, x, 30, 5, 70, '#8a5f42'); box(g, x, 30, 1, 70, '#c08a58'); box(g, x + 4, 30, 1, 70, '#4a2f24'); } for (let j = 0; j < 26; j++) { const w = 10 + j * 1.46; box(g, 48 - w, 4 + j, w * 2, 1, '#24142e'); box(g, 49 - w, 4 + j, w * 2 - 2, 1, j % 5 === 4 ? c2 : c1); if (j % 5 < 4) for (let i = -w + 3 + ((j / 5) & 1) * 4; i < w - 2; i += 8) box(g, 48 + i, 4 + j, 1, 1, c2); } box(g, 0, 30, 96, 3, '#b98552'); box(g, 0, 32, 96, 1, '#5e3c2c'); if (clock) { box(g, 76, 33, 3, 4, '#c9a04e'); box(g, 77, 33, 1, 3, '#2a2140'); for (let y = 37; y <= 46; y++) for (let x = 72; x <= 82; x++) { const d = Math.hypot(x - 77.5, y - 41.5); if (d <= 4.0) box(g, x, y, 1, 1, d > 3.2 ? '#2a2140' : d > 2.4 ? '#c9a04e' : '#f4ecd4'); } box(g, 77, 39, 1, 3, '#2a2140'); box(g, 78, 41, 2, 1, '#2a2140'); } line(g, 12, 44, 22, 33, '#8a5f42', 2); line(g, 82, 44, 72, 33, '#8a5f42', 2); return c; };
   /* a crooked branch gripped at (x, y) and leaning by a: stem, two twigs, a few leaves, then the fist over it */
   const branch = (x, y, a) => {
@@ -356,6 +368,7 @@ function makeRidge() {
     for (let x = 0; x < LOOP; x += 33) if (!((x > X1 - 40 && x < X1 + 80) || (x > X2 - 40 && x < X2 + 80))) add(x, 156, post);
     const big = (x, sd) => { const c = mk(100, 176); trunk(c.g, 50, 58, 168, 8, 15, 4); trunk(c.g, 50, 162, 171, 15, 25); line(c.g, 52, 84, 76, 60, '#53372a', 3); tufts(c.g, 34, 68, 174, sd, ['#1d5a38', '#3c8a44', '#7fc05a']); c.g.drawImage(crown(98, 84, 32, sd), 1, 0); add(x, -8, c); }; big(20, 401); big(470, 402); big(600, 403); big(880, 404);
     add(X1 - 14, 72, shelter('#a8503f', '#7c3630'), 0, true); add(X2 - 14, 72, shelter('#4a5178', '#2b2f48', true), 0, true);
+    add(CVX, 125, trailSign());
     fore = mk(960, 60); r = rng(77); for (let i = 0; i < 14; i++) { const w = 60 + r() * 50, h = 24 + r() * 18; const b = blobs(Math.round(w), Math.round(h), [{ x: w * .25, y: h * .7, r: h * .55 }, { x: w * .55, y: h * .6, r: h * .6, z: 3 }, { x: w * .8, y: h * .75, r: h * .45, z: 2 }], ['#0b2230', '#10323a', '#174440', '#22583f'].map(hex), 500 + i); fore.g.drawImage(b, Math.round(i * 68 + r() * 26) % 860, Math.round(60 - h * .7)); }
     s.sP = signBoard('PHYSICS'); s.sS = signBoard('SOFTWARE');
   };
@@ -371,7 +384,8 @@ function makeRidge() {
     for (let X = -mod(s.wx * .55, 960); X < VW + 20; X += 960) put(mid, X, 92); for (let X = -mod(s.wx, 960); X < VW + 20; X += 960) put(path, X, 152);
     for (const o of objs) { const X = at(o.x); if (X > -120 && X < VW + 20) put(o.cv, X, o.y); }
     const a = at(X1), b = at(X2); if (a > -90 && a < VW + 20) { desk('physics', a, 172, t); put(s.sP, a + 7, 106); } if (b > -90 && b < VW + 20) { desk('software', b, 172, t); put(s.sS, b + 4, 106); }
-    s.hot = [{ k: 'physics', x: a - 12, y: 74, w: 92, h: 100, mx: a + 19, my: 136 }, { k: 'software', x: b - 12, y: 74, w: 92, h: 100, mx: b + 20, my: 138 }, { k: 'family', x: lerp(88, 104, tight), y: 134, w: lerp(130, 94, tight), h: 56 }].filter(h => h.x + h.w > view.x + 34 && h.x < view.x + view.w - 34);
+    const cv = at(CVX);
+    s.hot = [{ k: 'physics', x: a - 12, y: 74, w: 92, h: 100, mx: a + 19, my: 136 }, { k: 'software', x: b - 12, y: 74, w: 92, h: 100, mx: b + 20, my: 138 }, { k: 'cv', x: cv - 3, y: 122, w: 36, h: 52, mx: cv + 15, my: 140 }, { k: 'family', x: lerp(88, 104, tight), y: 134, w: lerp(130, 94, tight), h: 56 }].filter(h => h.x + h.w > view.x + 34 && h.x < view.x + view.w - 34);
     /* drawn here, before the people, so it never covers a face */
     const lit = s.mark && s.mark !== 'family' && s.hot.find(h => h.k === s.mark); if (lit) brackets(lit, t);
     const g = s.v / SPEED, ph = s.ph, bk = i => mod(t + i * 1.4, 3.8) < .14, on = g > .12, st = o => on ? walk(ph + (o.o || 0), g * (o.s || 1)) : { side: 1, al: [.1, .2], ar: [.05, .2], ll: [0, 0], lr: [.05, 0] }, bob = o => Math.abs(Math.cos(ph + o)) * 1.4 * g, wave = i => ({ al: [-.24, -.1], ar: [2.2, 2.7 + Math.sin(t * 8 + i) * .4], ll: [-.07, 0], lr: [.07, 0] });
@@ -734,11 +748,12 @@ function steam(x, y, t, still) {
    This file puts the scene on top. Clicking a bench on the ridge opens the pixel-art desk room (src/office.js);
    pointing at a thing in the room and clicking it opens that desk's page, made from the section below it.
    If anything fails, here or while the files above load, the plain page is what stays (build.mjs adds that guard). */
-const STOPS = ['physics', 'software'];
+const STOPS = ['physics', 'software', 'cv'];
 const CAPTIONS = {
   physics: ['PHYSICS DESK', ['Sound in wet sand, jammed grains,', 'and a trampoline made of paper.'], 'CLICK TO SIT DOWN'],
   software: ['SOFTWARE DESK', ["lun, Who's still in?, and the", 'tools I build around them.'], 'CLICK TO SIT DOWN'],
-  family: ['FAMILY', ['Father of three amazing kids and', 'proud husband of a wonderful wife.'], '']
+  family: ['FAMILY', ['Father of three amazing kids and', 'proud husband of a wonderful wife.'], ''],
+  cv: ['CURRICULUM VITAE', ['Experience, education and skills.', 'Opens in a new tab.'], 'CLICK TO OPEN']
 };
 const NAME = { out: '#1a1238', grad: '#ffffff,#e4f0ff,#bcd8ff,#8fbcff,#6a9cf4,#4f7ce0,#3f62c4' };
 
@@ -825,7 +840,7 @@ function start(root) {
 
   canvas.className = 'rw-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Pixel art: a family walks a mountain ridge, past a physics desk and a software desk under wooden shelters');
+  canvas.setAttribute('aria-label', 'Pixel art: a family walks a mountain ridge, past a physics desk and a software desk under wooden shelters and a CV trail sign');
   const range = el('input', 'rw-light', { type: 'range', min: 0, max: 100, 'aria-label': 'Time of day' }), word = el('span', 'rw-word');
   const sun = icon('#ffd95a', (x, y) => x * x + y * y < 12 || (Math.abs(x) === 5 && y === 0) || (Math.abs(y) === 5 && x === 0) || (Math.abs(x) === 4 && Math.abs(y) === 4));
   const moon = icon('#e6ecff', (x, y) => x * x + y * y < 23 && (x - 2.4) ** 2 + (y + 1.6) ** 2 > 15);
@@ -839,9 +854,9 @@ function start(root) {
   range.value = Math.round(st.light * 100);
   range.oninput = () => setLight(range.value / 100, lightName(range.value / 100));
 
-  /* the links the desk room opens in a new tab come from the page's own nav row */
+  /* the links that open in a new tab come from the page's own plain links (its nav row), with the addresses as fallbacks */
   const nav = root.querySelector('nav'), navLink = re => { const a = nav && [...nav.querySelectorAll('a')].find(a => re.test(a.href)); return a ? a.href : null; };
-  const LINKS = { github: navLink(/github\.com/) || 'https://github.com/ColtonKawamura', scholar: navLink(/scholar\.google\.com/) || 'https://scholar.google.com/citations?user=MWmZoaAAAAAJ' };
+  const LINKS = { github: navLink(/github\.com/) || 'https://github.com/ColtonKawamura', scholar: navLink(/scholar\.google\.com/) || 'https://scholar.google.com/citations?user=MWmZoaAAAAAJ', cv: navLink(/\/cv\/?$/) || '/cv/' };
 
   /* ---------- drawing ---------- */
   function size() {
@@ -937,7 +952,7 @@ function start(root) {
     if (st.page || st.going) return;
     const [x, y] = at(e);
     if (st.open) { const h = thingAt(x, y); if (h) openThing(h); return; }
-    const h = hitRidge(x, y); if (isStop(h)) sit(h.k, h); else point(h);
+    const h = hitRidge(x, y); if (h && h.k === 'cv') window.open(LINKS.cv, '_blank', 'noopener'); else if (isStop(h)) sit(h.k, h); else point(h);
   });
   function openThing(h) {
     if (h.act === 'projects' || h.act === 'posts') openPage(st.open, h.act);

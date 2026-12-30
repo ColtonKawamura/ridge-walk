@@ -7,8 +7,8 @@
 | `src/engine.js` | Maths, colour, the pixel font, light glows, and the draw target: `G` (context) and `S` (canvas pixels per art pixel) |
 | `src/light.js` | Turns a clock time into a time of day from 0 (afternoon) to 1 (night), and its name |
 | `src/people.js` | The five people: head sprites, colours and body sizes (`CAST`), poses, walking, reaching |
-| `src/world.js` | Trees, clouds, mountains, sky, the two trail benches (`smallDesk`: the desk view's own art shrunk, plus the live screens), the highlight |
-| `src/ridge.js` | The scene: the looping trail, the two stops, who walks where, the boy's branch, the lamps |
+| `src/world.js` | Trees, clouds, mountains, sky, the two trail benches (`smallDesk`: the desk view's own art shrunk, plus the live screens), the CV trail sign (`trailSign`), the highlight |
+| `src/ridge.js` | The scene: the looping trail, the three stops (two desks and the CV trail sign), who walks where, the boy's branch, the lamps |
 | `src/packing.js` | The grain simulation on the physics screen |
 | `src/board.js` | The task board on the software screen |
 | `src/office.js` | The two desks up close, out in the open under their shelters: the shelter and sign, the desk and its things, the animated monitor, the things that can be pointed at and their hotspots |
@@ -24,7 +24,7 @@
 
 The page supplies plain HTML and `scene.js` upgrades it:
 
-- `#ridge-walk` holds an `h1`, one `<section data-desk="physics|software">` per desk, and a `nav`. A section is an `h2` with the desk's name, then an `h3` and a list of links for each kind of thing on it.
+- `#ridge-walk` holds an `h1`, one `<section data-desk="physics|software">` per desk, and a `nav`. A section is an `h2` with the desk's name, then an `h3` and a list of links for each kind of thing on it. `scene.css` hides the `nav` while the scene runs (`rw-on`); it stays in the document for the plain page and for `LINKS` in `src/main.js`, which reads the GitHub, Google Scholar and CV links from it (with the addresses as fallbacks) and opens them in a new tab.
 - Clicking a bench opens that desk's room (drawn on the canvas by `src/office.js`). Pointing at a thing in the room (the folder, the notebook, the octocat, the physics desk's diploma) names it; clicking opens its page, or a link in a new tab.
 - A section becomes that desk's page when a thing opens it: the `h2` stays at the top, each `h3` with its list is a switchable page behind the tabs, the lists scroll, and the script adds the monitor and the "Back to desk" and "Back to hike" buttons. The links stay in the document the whole time, so a keyboard or screen reader reaches them; focusing one opens its page.
 - `rw-wait` on `<html>` hides the page while the scene loads. The script removes it whether it succeeds or fails, the script tag's `onerror` removes it if the file is missing, and a timer in the page removes it after 4 seconds.
@@ -47,6 +47,7 @@ At a desk room the same lighting applies to the room; the family waits on the ri
 ## Rules the code keeps
 
 - **Movement of people follows the walk (`ph`), not the clock (`t`).** Anything placed by the clock keeps sliding when they stop. Waving and blinking may use the clock.
+- **The CV stop is a trail sign, not a desk.** `trailSign()` (world.js) stands at `CVX = 540` on the loop, in `objs` so it scrolls with the scenery. Its hot spot (`k: 'cv'`) sits in `s.hot` beside the benches', so pointing at it stops the walk and draws the brackets, and `CAPTIONS.cv` gives the caption box. A click opens `LINKS.cv` in a new tab; it is in `STOPS` but `sit` refuses it (no office). `CVX` is picked so the sign is off screen in both desk views.
 - **Large backdrops are recoloured, not redrawn.** `indexed()` keeps a palette number per pixel; `tint()` swaps the palette. That is what keeps the time bar smooth.
 - **The grains settle a few steps per frame** while the family walks, so opening the physics desk does not freeze the page.
 - **People are drawn after the highlight**, so it never covers a face.

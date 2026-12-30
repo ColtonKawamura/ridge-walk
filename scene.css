@@ -61,10 +61,8 @@
 .rw-light::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; margin-top: -8px; border: 2px solid #1a1238; border-radius: 0; background: #fff4b0; }
 .rw-light::-moz-range-thumb { width: 8px; height: 18px; border: 2px solid #1a1238; border-radius: 0; background: #fff4b0; }
 
-/* the site's own links, one quiet row under the scene */
-.rw-on > nav { margin: 8px auto 0; text-align: center; }
-.rw-on > nav a { display: inline-block; padding: 5px 9px; color: #c3cdf0; text-decoration: none; }
-.rw-on > nav a:hover { color: #ffffff; text-decoration: underline; }
+/* the plain page's row of links is for when the scene cannot run: the scene hides it (still reachable by keyboard and screen readers) and shows CV as a trail sign on the ridge instead */
+.rw-on > nav { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .rw-fps { margin: 4px 0 0; text-align: center; color: #8d97b8; font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* tall screens: the scene fills the height and zooms in on the family */

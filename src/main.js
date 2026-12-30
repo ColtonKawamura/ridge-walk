@@ -3,11 +3,12 @@
    This file puts the scene on top. Clicking a bench on the ridge opens the pixel-art desk room (src/office.js);
    pointing at a thing in the room and clicking it opens that desk's page, made from the section below it.
    If anything fails, here or while the files above load, the plain page is what stays (build.mjs adds that guard). */
-const STOPS = ['physics', 'software'];
+const STOPS = ['physics', 'software', 'cv'];
 const CAPTIONS = {
   physics: ['PHYSICS DESK', ['Sound in wet sand, jammed grains,', 'and a trampoline made of paper.'], 'CLICK TO SIT DOWN'],
   software: ['SOFTWARE DESK', ["lun, Who's still in?, and the", 'tools I build around them.'], 'CLICK TO SIT DOWN'],
-  family: ['FAMILY', ['Father of three amazing kids and', 'proud husband of a wonderful wife.'], '']
+  family: ['FAMILY', ['Father of three amazing kids and', 'proud husband of a wonderful wife.'], ''],
+  cv: ['CURRICULUM VITAE', ['Experience, education and skills.', 'Opens in a new tab.'], 'CLICK TO OPEN']
 };
 const NAME = { out: '#1a1238', grad: '#ffffff,#e4f0ff,#bcd8ff,#8fbcff,#6a9cf4,#4f7ce0,#3f62c4' };
 
@@ -94,7 +95,7 @@ function start(root) {
 
   canvas.className = 'rw-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Pixel art: a family walks a mountain ridge, past a physics desk and a software desk under wooden shelters');
+  canvas.setAttribute('aria-label', 'Pixel art: a family walks a mountain ridge, past a physics desk and a software desk under wooden shelters and a CV trail sign');
   const range = el('input', 'rw-light', { type: 'range', min: 0, max: 100, 'aria-label': 'Time of day' }), word = el('span', 'rw-word');
   const sun = icon('#ffd95a', (x, y) => x * x + y * y < 12 || (Math.abs(x) === 5 && y === 0) || (Math.abs(y) === 5 && x === 0) || (Math.abs(x) === 4 && Math.abs(y) === 4));
   const moon = icon('#e6ecff', (x, y) => x * x + y * y < 23 && (x - 2.4) ** 2 + (y + 1.6) ** 2 > 15);
@@ -108,9 +109,9 @@ function start(root) {
   range.value = Math.round(st.light * 100);
   range.oninput = () => setLight(range.value / 100, lightName(range.value / 100));
 
-  /* the links the desk room opens in a new tab come from the page's own nav row */
+  /* the links that open in a new tab come from the page's own plain links (its nav row), with the addresses as fallbacks */
   const nav = root.querySelector('nav'), navLink = re => { const a = nav && [...nav.querySelectorAll('a')].find(a => re.test(a.href)); return a ? a.href : null; };
-  const LINKS = { github: navLink(/github\.com/) || 'https://github.com/ColtonKawamura', scholar: navLink(/scholar\.google\.com/) || 'https://scholar.google.com/citations?user=MWmZoaAAAAAJ' };
+  const LINKS = { github: navLink(/github\.com/) || 'https://github.com/ColtonKawamura', scholar: navLink(/scholar\.google\.com/) || 'https://scholar.google.com/citations?user=MWmZoaAAAAAJ', cv: navLink(/\/cv\/?$/) || '/cv/' };
 
   /* ---------- drawing ---------- */
   function size() {
@@ -206,7 +207,7 @@ function start(root) {
     if (st.page || st.going) return;
     const [x, y] = at(e);
     if (st.open) { const h = thingAt(x, y); if (h) openThing(h); return; }
-    const h = hitRidge(x, y); if (isStop(h)) sit(h.k, h); else point(h);
+    const h = hitRidge(x, y); if (h && h.k === 'cv') window.open(LINKS.cv, '_blank', 'noopener'); else if (isStop(h)) sit(h.k, h); else point(h);
   });
   function openThing(h) {
     if (h.act === 'projects' || h.act === 'posts') openPage(st.open, h.act);

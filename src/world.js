@@ -46,6 +46,18 @@ Backdrop.prototype.draw = function (cam, t, p) {
 };
 const MOON = paint(mk(18, 18), (x, y) => { const dx = x - 8.5, dy = y - 8.5, d = dx * dx + dy * dy; if (d > 70) return null; const cr = [[-3, -2, 2.4], [2, 3, 2], [3, -3, 1.4], [-2, 4, 1.3]].some(q => (dx - q[0]) ** 2 + (dy - q[1]) ** 2 < q[2] * q[2]); const l = 1 - (dx + dy + 9) / 34 - (cr ? .16 : 0); return mix(hex('#8d9cc4'), hex('#fbf7e6'), clamp(Math.floor(l * 5) / 4, 0, 1)); });
 
+/* the CV trail post: a wooden arrow board on a post, standing beside the trail (the CV stop) */
+function trailSign() {
+  const c = mk(30, 48), g = c.g;
+  /* post */
+  box(g, 12, 15, 6, 32, '#24142e'); box(g, 13, 15, 4, 31, '#8a5f42'); box(g, 13, 15, 1, 31, '#c08a58'); box(g, 16, 15, 1, 31, '#4a2f24');
+  /* arrow board pointing down the trail, CV on it */
+  const b = maskArt(30, 18, (x, y) => { if (y < 1 || y > 16 || x < 2) return false; if (x <= 20) return true; const t = (x - 20) / 9; return t <= 1 && Math.abs(y - 8.5) <= 7 * (1 - t); }, { hi: '#e8c187', body: '#b98552', lo: '#7a4f30', line: '#24142e' });
+  g.drawImage(b, 0, 0);
+  g.drawImage(text('CV', '#fff4d8', { out: '#4a2f24' }), 5, 4);
+  for (let i = 0; i < 4; i++) { box(g, 19 + i, 5 + i, 1, 1, '#4a2f24'); box(g, 19 + i, 12 - i, 1, 1, '#4a2f24'); }
+  return c;
+}
 /* ---------- desks: static art + live screens ----------
    The trail bench carries the same things as the desk view close up: manila folder with its papers, CRT, mug
    and lamp in the back row; octocat, keyboard and open notebook in front; the physics desk's framed diploma
