@@ -7,7 +7,7 @@
 | `src/engine.js` | Maths, colour, the pixel font, light glows, and the draw target: `G` (context) and `S` (canvas pixels per art pixel) |
 | `src/light.js` | Turns a clock time into a time of day from 0 (afternoon) to 1 (night), and its name |
 | `src/people.js` | The five people: head sprites, colours and body sizes (`CAST`), poses, walking, reaching |
-| `src/world.js` | Trees, clouds, mountains, sky, the two desks and their small screens, the highlight |
+| `src/world.js` | Trees, clouds, mountains, sky, the two trail benches (`smallDesk`: the desk view's own art shrunk, plus the live screens), the highlight |
 | `src/ridge.js` | The scene: the looping trail, the two stops, who walks where, the boy's branch, the lamps |
 | `src/packing.js` | The grain simulation on the physics screen |
 | `src/board.js` | The task board on the software screen |
@@ -51,6 +51,7 @@ At a desk room the same lighting applies to the room; the family waits on the ri
 - **The grains settle a few steps per frame** while the family walks, so opening the physics desk does not freeze the page.
 - **People are drawn after the highlight**, so it never covers a face.
 - **State:** `st.open` is the desk you are at (null on the ridge); `st.page` is the list open over it (`projects`, `posts`, or null while looking at the room). Escape clears `st.page` first, then `st.open`. Hotspots for a room live in `makeOffice(kind).hot`, in art pixels.
+- **The trail bench and the desk view show the same things.** `smallDesk(kind)` builds the 64×48 bench sprite from the desk view's pieces (`offScholar`, `offFolder`, `offNotebook`, `offOcto` shrunk; the CRT, duck, mug, lamp and keyboard drawn small in the same colours) on the same drawer-less desk; its screen is drawn live at art (18, 7, 16×13) by `screenPhysics` / `screenSoftware`, the small kin of the close-up screens. `DESKART` is built lazily (`deskArt`) so those functions are available. The software shelter carries the clock (`shelter(c1, c2, true)`), the physics bench has none. Change a thing on the desk and change it in both places.
 - **The desk view is the walk's own place, close up.** No room, no walls: the desk stands under the shelter (`offShelter`, `offSignClose`), and `makeOffice(kind).draw` lays the walk's scenery behind it from `ridge.scenery()` (pine belt, path, posts and big trees) at the same scroll (`ridge.wx`), skipping the small shelter sprites (`bench`). The sky is `ridge.sky` itself, called for both views. So the sky, parallax, pines and path match the hike for the same `wx` and the same time of day; `ridge.wx` stops while you sit at the desk, so the view stays the spot where the family stopped.
 
 ## Deploy

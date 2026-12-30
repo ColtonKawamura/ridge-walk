@@ -239,56 +239,88 @@ Backdrop.prototype.draw = function (cam, t, p) {
 };
 const MOON = paint(mk(18, 18), (x, y) => { const dx = x - 8.5, dy = y - 8.5, d = dx * dx + dy * dy; if (d > 70) return null; const cr = [[-3, -2, 2.4], [2, 3, 2], [3, -3, 1.4], [-2, 4, 1.3]].some(q => (dx - q[0]) ** 2 + (dy - q[1]) ** 2 < q[2] * q[2]); const l = 1 - (dx + dy + 9) / 34 - (cr ? .16 : 0); return mix(hex('#8d9cc4'), hex('#fbf7e6'), clamp(Math.floor(l * 5) / 4, 0, 1)); });
 
-/* ---------- desks: static art + live screens ---------- */
-function deskPhysics() {
-  const c = mk(64, 48), g = c.g;
-  box(g, 0, 26, 60, 2, '#e0ad74'); box(g, 0, 28, 60, 2, '#a8713f'); box(g, 0, 30, 60, 1, '#5a3724');
-  box(g, 2, 31, 3, 17, '#8a5a38'); box(g, 4, 31, 1, 17, '#5a3724'); box(g, 42, 31, 16, 14, '#9c6a40'); box(g, 42, 31, 16, 1, '#c08a58'); box(g, 42, 38, 16, 1, '#5a3724'); box(g, 49, 34, 3, 1, '#f0d49a'); box(g, 49, 41, 3, 1, '#f0d49a'); box(g, 57, 31, 1, 17, '#5a3724'); box(g, 42, 45, 2, 3, '#5a3724');
-  /* chunky CRT */
-  box(g, 6, 2, 27, 21, '#24142e'); box(g, 7, 3, 25, 19, '#d9d1ba'); box(g, 7, 3, 25, 1, '#f4eeda'); box(g, 30, 4, 2, 18, '#a69c84'); box(g, 7, 20, 25, 2, '#a69c84'); box(g, 9, 5, 20, 14, '#3a3a44'); box(g, 27, 20, 2, 1, '#6cf08c'); box(g, 13, 23, 13, 3, '#8d846e'); box(g, 11, 25, 17, 1, '#c9c0a8');
-  /* paper stack */
-  for (let i = 0; i < 5; i++) { box(g, 38 + (i & 1), 21 + i, 11, 1, i & 1 ? '#cdd3dc' : '#f7f8fa'); } box(g, 37, 26, 14, 1, '#8a5a38');
+/* ---------- desks: static art + live screens ----------
+   The trail bench carries the same things as the desk view close up: manila folder with its papers, CRT, mug
+   and lamp in the back row; octocat, keyboard and open notebook in front; the physics desk's framed diploma
+   behind the folder, the software desk's duck on the CRT. The pieces are the desk view's own art, shrunk. */
+function smallDesk(kind) {
+  const c = mk(64, 48), g = c.g, L = (x, y, w, h, col) => box(g, x, y, w, h, col), phys = kind === 'physics';
+  const W = phys
+    ? { top: '#e8b47a', lip: '#b9814a', dk: '#6b4326', apron: '#8a5630', apHi: '#b9814a', apDk: '#5e3a21', leg: '#7a4c2a', legHi: '#a0693c', legDk: '#3a2114', crt: ['#f6f0dc', '#d9d1ba', '#a69c84', '#6e6654', '#2a2418'], mug: ['#f08a72', '#d8584a', '#a83e3a', '#5e2320'], kbd: ['#f7f1de', '#d1c9b2', '#8f8672'], acc: '#d8584a', nb: ['#2f7f86', '#5fb3b6'] }
+    : { top: '#cdd7ee', lip: '#8f9bb8', dk: '#333b52', apron: '#5a647f', apHi: '#8f9bb8', apDk: '#333b52', leg: '#4a536b', legHi: '#7c88a3', legDk: '#1c2238', crt: ['#4e5882', '#363e63', '#232a48', '#161b33', '#0a0d1c'], mug: ['#7fb4f0', '#3f7fd0', '#2a5ea8', '#173060'], kbd: ['#39446e', '#232a4a', '#12162c'], acc: '#33d29a', nb: ['#5a4ab8', '#8a7ce0'] };
+  /* desk: top, front lip, apron and two legs (no drawers, as in the desk view) */
+  L(0, 26, 60, 2, W.top); L(0, 28, 60, 2, W.lip); L(0, 30, 60, 1, W.dk);
+  L(0, 31, 60, 8, W.apron); L(0, 31, 60, 1, W.apHi); L(0, 38, 60, 1, W.apDk); L(19, 32, 1, 6, W.apDk); L(40, 32, 1, 6, W.apDk);
+  for (const x of [2, 52]) { L(x, 39, 6, 9, W.leg); L(x, 39, 2, 9, W.legHi); L(x + 4, 39, 2, 9, W.legDk); L(x, 47, 6, 1, W.legDk); }
+  g.imageSmoothingEnabled = false;
+  const put2 = (cv, x, y, w, h) => g.drawImage(cv, x, y, w, h);
+  /* back row: diploma (physics) behind the folder, folder, CRT, mug, lamp */
+  if (phys) put2(offScholar(), 1, 7, 12, 14);
+  L(2, 17, 9, 4, '#f4efe0'); L(2, 17, 9, 1, '#fffdf4'); L(3, 18, 5, 1, '#c9cede'); L(1, 19, 5, 2, '#f8d995');
+  L(0, 21, 13, 4, '#e6b460'); L(0, 21, 13, 1, '#f8d995'); L(0, 25, 13, 1, '#b6813e');
+  L(4, 22, 7, 3, '#fbf6e6'); L(4, 22, 7, 1, '#ffffff'); L(4, 24, 7, 1, '#cfc7ae');
+  L(15, 4, 21, 19, '#24142e'); L(16, 5, 19, 16, W.crt[1]); L(16, 5, 19, 1, W.crt[0]); L(16, 5, 1, 16, W.crt[0]); L(33, 6, 2, 14, W.crt[2]);
+  L(17, 6, 18, 15, W.crt[4]); L(18, 7, 16, 13, '#06222c');
+  L(30, 20, 2, 1, '#6cf08c'); L(26, 20, 1, 1, W.crt[2]); L(23, 21, 5, 2, W.crt[2]); L(21, 23, 9, 3, W.crt[3]); L(21, 23, 9, 1, W.crt[2]);
+  if (!phys) { /* the duck on the CRT, software desk only */
+    for (const [x, y, w, h, col] of [[23, 0, 3, 2, '#ffe066'], [27, 1, 1, 1, '#f08a2a'], [24, 1, 1, 1, '#2a1a10'], [21, 2, 6, 2, '#ffd54a'], [20, 3, 2, 1, '#ffd54a'], [22, 4, 5, 1, '#d9a52e']]) L(x, y, w, h, col);
+  }
   /* mug */
-  box(g, 53, 21, 4, 5, '#d8584a'); box(g, 53, 21, 1, 5, '#f08a72'); box(g, 57, 22, 1, 2, '#a83e3a');
-  return c;
-}
-function deskSoftware() {
-  const c = mk(64, 48), g = c.g;
-  box(g, 0, 26, 60, 2, '#8d96b4'); box(g, 0, 28, 60, 2, '#525a78'); box(g, 0, 30, 60, 1, '#262a40');
-  box(g, 2, 31, 2, 17, '#525a78'); box(g, 56, 31, 2, 17, '#525a78'); box(g, 1, 46, 6, 2, '#3a4058'); box(g, 53, 46, 6, 2, '#3a4058');
-  box(g, 3, 4, 34, 19, '#10121c'); box(g, 4, 5, 32, 17, '#0b1020'); box(g, 17, 23, 6, 2, '#30364c'); box(g, 13, 25, 14, 1, '#464e6a');
-  box(g, 40, 0, 13, 23, '#10121c'); box(g, 41, 1, 11, 21, '#0b1020'); box(g, 45, 23, 3, 2, '#30364c'); box(g, 42, 25, 9, 1, '#464e6a');
-  box(g, 41, 33, 12, 15, '#1c2030'); box(g, 41, 33, 12, 1, '#3c4460'); box(g, 43, 36, 8, 1, '#0c0e18'); box(g, 43, 38, 8, 1, '#0c0e18');
-  /* plant */
-  box(g, 55, 22, 4, 4, '#e8a060'); box(g, 54, 17, 2, 4, '#4f9648'); box(g, 57, 16, 2, 5, '#6fb04c'); box(g, 56, 18, 1, 4, '#30763e'); box(g, 59, 19, 1, 2, '#4f9648');
+  L(43, 19, 6, 6, W.mug[1]); L(43, 19, 6, 1, W.mug[0]); L(43, 19, 1, 6, W.mug[0]); L(47, 20, 2, 5, W.mug[2]); L(44, 25, 4, 1, W.mug[3]);
+  L(49, 20, 1, 1, W.mug[2]); L(50, 21, 1, 3, W.mug[2]); L(49, 24, 1, 1, W.mug[2]);
+  /* lamp: lilac shade, arm, pole, base */
+  for (let y = 4; y <= 9; y++) { const h = Math.min(4, 1 + (y - 4) * .8); L(Math.round(54 - h), y, Math.round(h * 2) + 1, 1, y < 7 ? '#a8a3c9' : '#3d3758'); L(Math.round(54 - h), y, 1, 1, '#c9c5e2'); }
+  L(52, 10, 5, 1, '#ffe9a8'); L(57, 11, 2, 1, '#6e6990'); L(58, 12, 1, 12, '#6e6990'); L(58, 12, 1, 1, '#a8a3c9');
+  L(51, 24, 9, 2, '#3d3758'); L(51, 24, 9, 1, '#8a86a8'); L(51, 25, 9, 1, '#241f38');
+  /* front row: keyboard, open notebook, octocat */
+  L(13, 27, 15, 4, W.kbd[1]); L(13, 27, 15, 1, W.kbd[0]); L(13, 30, 15, 1, W.kbd[2]);
+  for (let i = 0; i < 4; i++) L(15 + i * 3, 28, 2, 1, W.kbd[0]);
+  L(25, 28, 2, 2, W.acc);
+  put2(offNotebook(W.nb[0], W.nb[1]), 28, 24, 14, 7);
+  put2(offOcto(), 2, 21, 8, 10);
   return c;
 }
 function chair(c1, c2, c3) { const c = mk(18, 24), g = c.g; box(g, 3, 0, 12, 11, c3); box(g, 4, 0, 10, 10, c1); box(g, 4, 0, 10, 1, c2); box(g, 6, 3, 6, 1, c3); box(g, 6, 6, 6, 1, c3); box(g, 1, 12, 16, 3, c1); box(g, 1, 12, 16, 1, c2); box(g, 1, 15, 16, 1, c3); box(g, 8, 16, 2, 5, '#6a7088'); box(g, 3, 21, 12, 1, '#4a5068'); box(g, 2, 22, 2, 2, '#23263a'); box(g, 14, 22, 2, 2, '#23263a'); box(g, 8, 22, 2, 2, '#23263a'); return c; }
-const DESK = { physics: deskPhysics(), software: deskSoftware(), chP: chair('#7a4a3a', '#a86a50', '#3a2024'), chS: chair('#3f4a78', '#6878b0', '#1e2340') };
-const CARD = ['#5b9bf0', '#b98cf5', '#f7bd3a', '#33d29a'];
-const PHYDOT = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) PHYDOT.push({ x: 9.6 + c * 2.95 + (r & 1) * 1.4 + h2(c, r, 3) * .7, y: 5.4 + r * 2.7 + h2(c, r, 4) * .5, s: h2(c, r, 5) > .5 ? 2.4 : 2 });
-function screenPhysics(x, y, t) {
-  R(x + 9, y + 5, 20, 14, '#06222c');
-  for (const d of PHYDOT) { const ph = t * 5.2 - (d.x - 9) * .52, a = Math.exp(-(d.x - 9) * .055), u = Math.sin(ph) * a; const X = clamp(d.x + u * .8, 9, 29 - d.s); if (d.y + d.s > 19) continue; const cc = u > .45 ? '#eafff4' : u > .05 ? '#7df5c4' : u > -.4 ? '#2fb89c' : '#1c7f86', q = d.s * .24; R(x + X + q, y + d.y, d.s - q * 2, d.s, cc); R(x + X, y + d.y + q, d.s, d.s - q * 2, cc); }
-  G.globalAlpha = .1; for (let i = 0; i < 7; i++) R(x + 9, y + 5 + i * 2, 20, 1, '#000'); G.globalAlpha = .22; R(x + 10, y + 6, 6, 1, '#fff'); R(x + 10, y + 7, 2, 2, '#fff'); G.globalAlpha = 1;
+let DESKART;
+function deskArt() {
+  if (!DESKART) DESKART = { physics: smallDesk('physics'), software: smallDesk('software'), chP: chair('#7a4a3a', '#a86a50', '#3a2024'), chS: chair('#3f4a78', '#6878b0', '#1e2340') };
+  return DESKART;
 }
-const CODE = Array.from({ length: 40 }, (_, i) => ({ a: Math.floor(h2(i, 1, 8) * 4), b: 2 + Math.floor(h2(i, 2, 8) * 5), c: ['#7fd1ff', '#b98cf5', '#f7bd3a', '#8be28b', '#c9d4ee'][Math.floor(h2(i, 3, 8) * 5)], gap: h2(i, 4, 8) > .8 }));
+
+const CARD = ['#5b9bf0', '#b98cf5', '#f7bd3a', '#33d29a'];
+function screenPhysics(x, y, t) {
+  /* 16 x 13, top-left at (x, y): the grain packing, a slow wave crossing it */
+  R(x, y, 16, 13, '#06222c');
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const dx = 1.2 + c * 2.5 + (r & 1) * 1.1 + h2(c, r, 3) * .5, dy = 1.4 + r * 3 + h2(c, r, 4) * .4;
+    const u = Math.sin(t * 5.2 - dx * .62) * Math.exp(-dx * .09), s = h2(c, r, 5) > .5 ? 1.9 : 1.6;
+    const X = clamp(dx + u * 1.6, .5, 16 - s - .5);
+    R(x + X, y + dy, s, s, u > .45 ? '#eafff4' : u > .05 ? '#7df5c4' : u > -.4 ? '#2fb89c' : '#1c7f86');
+  }
+  G.globalAlpha = .12; R(x + 1, y + 1, 5, 1, '#fff'); G.globalAlpha = 1;
+}
 function screenSoftware(x, y, t) {
-  R(x + 4, y + 5, 32, 17, '#0d1122'); R(x + 4, y + 5, 32, 2, '#1a2140'); R(x + 5, y + 5.5, 2, 1, '#8a6cf7');
-  for (let c = 0; c < 4; c++) { R(x + 5 + c * 7.75, y + 8, 6.9, 13, '#161c34'); R(x + 5 + c * 7.75, y + 8, 6.9, 1, CARD[c]); }
-  const cyc = t * .42, k = Math.floor(cyc), f = ss(.35, .75, cyc - k), n = [3, 2, 2, 1];
-  for (let c = 0; c < 4; c++) for (let i = 0; i < n[c]; i++) R(x + 5.6 + c * 7.75, y + 10 + i * 3.2, 5.6, 2.2, i === 0 && c === (k % 3) ? '#26305a' : '#33406e');
-  const from = k % 3; R(x + 5.6 + (from + f) * 7.75, y + 10 - Math.sin(f * Math.PI) * 1.6, 5.6, 2.2, CARD[from]);
-  R(x + 41, y + 1, 11, 21, '#0d1122'); const sc = t * 3.2; G.save(); G.beginPath(); G.rect(dp(x + 41), dp(y + 1), 11 * S, 21 * S); G.clip();
-  for (let i = 0; i < 12; i++) { const j = Math.floor(sc / 2) + i, l = CODE[mod(j, 40)], Y = y + 1 + i * 2 - mod(sc, 2); if (!l.gap) R(x + 42 + l.a, Y, Math.min(l.b, 9 - l.a), 1, l.c); } G.restore();
-  if (mod(t, 1.1) < .55) R(x + 50, y + 41, 1, 1, '#4cf09a'); R(x + 48, y + 41, 1, 1, '#5b9bf0');
+  /* 16 x 13: the lun board, a card sliding to the next column, the typed line underneath */
+  const CC = ['#5b9bf0', '#f7bd3a', '#b98cf5', '#33d29a'];
+  R(x, y, 16, 13, '#0b0f20'); R(x, y, 16, 2, '#1a2140'); R(x, y, 1, 2, '#8a6cf7');
+  for (let k = 0; k < 4; k++) {
+    const cx = x + 1 + k * 3.75;
+    R(cx, y + 2.5, 3.3, 7.5, '#121834'); R(cx, y + 2.5, 3.3, .8, CC[k]);
+    for (let i = 0; i < 2; i++) if (!(k === 2 && i === 0) && !(k === 0 && i === 1)) R(cx + .4, y + 4.2 + i * 2.4, 2.5, 1.4, '#39467e');
+  }
+  const cyc = t / 4.4, f = cyc - Math.floor(cyc), mv = ss(.5, .78, f);
+  R(x + 1 + 2 * 3.75 + .4 + mv * 3.75, y + 4.2 - Math.sin(mv * Math.PI) * 1.4, 2.5, 1.4, mv > .45 ? CC[3] : CC[2]);
+  const typed = Math.floor(clamp(f / .45, 0, 1) * 5);
+  for (let i = 0; i < typed; i++) R(x + 1 + i * 2.6, y + 11, 1.6, 1.2, '#8be28b');
+  if (mod(t, .9) < .55) R(x + 1 + typed * 2.6, y + 11, 1.6, 1.2, '#c9ffd0');
 }
 /* x = left edge, y = floor line. returns nothing; lights are listed by the scene */
 function desk(kind, x, y, t) {
-  const Y = y - 48; put(DESK[kind], x, Y);
-  if (kind === 'physics') { screenPhysics(x, Y, t); const T = .62, u = mod(t, T) / T, h = 4 * 11 * u * (1 - u); R(x + 43, Y + 18.4 - h, 2.6, 2.6, '#9fb0c4'); R(x + 43, Y + 18.4 - h, 1.2, 1.2, '#ffffff'); }
-  else screenSoftware(x, Y, t);
-  put(kind === 'physics' ? DESK.chP : DESK.chS, x + (kind === 'physics' ? 11 : 12), y - 23);
+  const A = deskArt(), Y = y - 48; put(A[kind], x, Y);
+  if (kind === 'physics') screenPhysics(x + 18, Y + 7, t); else screenSoftware(x + 18, Y + 7, t);
+  /* a little steam off the mug */
+  for (let i = 0; i < 2; i++) { const u = mod(t * .45 + i * .5, 1); G.globalAlpha = .4 * (1 - u); R(x + 45 + i, Y + 18 - u * 5, 1, 1, '#fff6e0'); } G.globalAlpha = 1;
+  put(kind === 'physics' ? A.chP : A.chS, x + (kind === 'physics' ? 11 : 12), y - 23);
 }
 const deskLights = (kind, x, y, k = 1) => kind === 'physics' ? [{ x: x + 19, y: y - 36, r: 46, c: '#5fe8c0', i: .85 * k }, { x: x + 19, y: y - 36, r: 18, c: '#c8ffe8', i: .8 * k }] : [{ x: x + 20, y: y - 34, r: 46, c: '#7f9cff', i: .85 * k }, { x: x + 46, y: y - 36, r: 26, c: '#b9a0ff', i: .7 * k }, { x: x + 20, y: y - 34, r: 18, c: '#dfe6ff', i: .7 * k }];
 
@@ -303,7 +335,7 @@ function brackets(h, t) { const q = 1.2 + Math.sin(t * 6) * 1.2, x0 = h.x - q, y
 /* ---------- the ridge walk: a looping trail, two stops, and the family ---------- */
 function makeRidge() {
   const SPEED = 26, s = { wx: 0, v: SPEED, ph: 0, hot: [], people: {}, mark: null, still: false }; let back, mid, path, objs, fore; const LOOP = 960, GY = 176, X1 = 250, X2 = 730;
-  const shelter = (c1, c2) => { const c = mk(96, 100), g = c.g; for (const x of [8, 82]) { box(g, x, 30, 5, 70, '#8a5f42'); box(g, x, 30, 1, 70, '#c08a58'); box(g, x + 4, 30, 1, 70, '#4a2f24'); } for (let j = 0; j < 26; j++) { const w = 10 + j * 1.46; box(g, 48 - w, 4 + j, w * 2, 1, '#24142e'); box(g, 49 - w, 4 + j, w * 2 - 2, 1, j % 5 === 4 ? c2 : c1); if (j % 5 < 4) for (let i = -w + 3 + ((j / 5) & 1) * 4; i < w - 2; i += 8) box(g, 48 + i, 4 + j, 1, 1, c2); } box(g, 0, 30, 96, 3, '#b98552'); box(g, 0, 32, 96, 1, '#5e3c2c'); line(g, 12, 44, 22, 33, '#8a5f42', 2); line(g, 82, 44, 72, 33, '#8a5f42', 2); return c; };
+  const shelter = (c1, c2, clock) => { const c = mk(96, 100), g = c.g; for (const x of [8, 82]) { box(g, x, 30, 5, 70, '#8a5f42'); box(g, x, 30, 1, 70, '#c08a58'); box(g, x + 4, 30, 1, 70, '#4a2f24'); } for (let j = 0; j < 26; j++) { const w = 10 + j * 1.46; box(g, 48 - w, 4 + j, w * 2, 1, '#24142e'); box(g, 49 - w, 4 + j, w * 2 - 2, 1, j % 5 === 4 ? c2 : c1); if (j % 5 < 4) for (let i = -w + 3 + ((j / 5) & 1) * 4; i < w - 2; i += 8) box(g, 48 + i, 4 + j, 1, 1, c2); } box(g, 0, 30, 96, 3, '#b98552'); box(g, 0, 32, 96, 1, '#5e3c2c'); if (clock) { box(g, 76, 33, 3, 4, '#c9a04e'); box(g, 77, 33, 1, 3, '#2a2140'); for (let y = 37; y <= 46; y++) for (let x = 72; x <= 82; x++) { const d = Math.hypot(x - 77.5, y - 41.5); if (d <= 4.0) box(g, x, y, 1, 1, d > 3.2 ? '#2a2140' : d > 2.4 ? '#c9a04e' : '#f4ecd4'); } box(g, 77, 39, 1, 3, '#2a2140'); box(g, 78, 41, 2, 1, '#2a2140'); } line(g, 12, 44, 22, 33, '#8a5f42', 2); line(g, 82, 44, 72, 33, '#8a5f42', 2); return c; };
   /* a crooked branch gripped at (x, y) and leaning by a: stem, two twigs, a few leaves, then the fist over it */
   const branch = (x, y, a) => {
     const c = Math.cos(a), n = Math.sin(a), q = ([u, v]) => [x + u * c - v * n, y + u * n + v * c], seg = (p, r, t, col, o = 0) => { const A = q(p), B = q(r); L(A[0] - o, A[1] - o, B[0] - o, B[1] - o, col, t); };
@@ -323,7 +355,7 @@ function makeRidge() {
     objs = []; const add = (x, y, cv, b = 0, bench = false) => objs.push({ x, y, cv, b, bench }); r = rng(8); const post = mk(34, 20), g = post.g; for (const x of [2, 28]) { box(g, x, 0, 4, 20, '#8a5f42'); box(g, x, 0, 1, 20, '#c08a58'); box(g, x + 3, 0, 1, 20, '#4a2f24'); } for (const yy of [4, 11]) { box(g, 0, yy, 34, 3, '#a8744c'); box(g, 0, yy, 34, 1, '#dca874'); box(g, 0, yy + 2, 34, 1, '#5e3c2c'); }
     for (let x = 0; x < LOOP; x += 33) if (!((x > X1 - 40 && x < X1 + 80) || (x > X2 - 40 && x < X2 + 80))) add(x, 156, post);
     const big = (x, sd) => { const c = mk(100, 176); trunk(c.g, 50, 58, 168, 8, 15, 4); trunk(c.g, 50, 162, 171, 15, 25); line(c.g, 52, 84, 76, 60, '#53372a', 3); tufts(c.g, 34, 68, 174, sd, ['#1d5a38', '#3c8a44', '#7fc05a']); c.g.drawImage(crown(98, 84, 32, sd), 1, 0); add(x, -8, c); }; big(20, 401); big(470, 402); big(600, 403); big(880, 404);
-    add(X1 - 14, 72, shelter('#a8503f', '#7c3630'), 0, true); add(X2 - 14, 72, shelter('#4a5178', '#2b2f48'), 0, true);
+    add(X1 - 14, 72, shelter('#a8503f', '#7c3630'), 0, true); add(X2 - 14, 72, shelter('#4a5178', '#2b2f48', true), 0, true);
     fore = mk(960, 60); r = rng(77); for (let i = 0; i < 14; i++) { const w = 60 + r() * 50, h = 24 + r() * 18; const b = blobs(Math.round(w), Math.round(h), [{ x: w * .25, y: h * .7, r: h * .55 }, { x: w * .55, y: h * .6, r: h * .6, z: 3 }, { x: w * .8, y: h * .75, r: h * .45, z: 2 }], ['#0b2230', '#10323a', '#174440', '#22583f'].map(hex), 500 + i); fore.g.drawImage(b, Math.round(i * 68 + r() * 26) % 860, Math.round(60 - h * .7)); }
     s.sP = signBoard('PHYSICS'); s.sS = signBoard('SOFTWARE');
   };
