@@ -84,7 +84,7 @@ function smallDesk(kind) {
   for (let i = 0; i < 4; i++) L(15 + i * 3, 28, 2, 1, W.kbd[0]);
   L(25, 28, 2, 2, W.acc);
   put2(offNotebook(W.nb[0], W.nb[1]), 28, 24, 14, 7);
-  put2(offOcto(), 2, 21, 8, 10);
+  put2(offOctoSmall(), 1, 19, 10, 12);
   return c;
 }
 function chair(c1, c2, c3) { const c = mk(18, 24), g = c.g; box(g, 3, 0, 12, 11, c3); box(g, 4, 0, 10, 10, c1); box(g, 4, 0, 10, 1, c2); box(g, 6, 3, 6, 1, c3); box(g, 6, 6, 6, 1, c3); box(g, 1, 12, 16, 3, c1); box(g, 1, 12, 16, 1, c2); box(g, 1, 15, 16, 1, c3); box(g, 8, 16, 2, 5, '#6a7088'); box(g, 3, 21, 12, 1, '#4a5068'); box(g, 2, 22, 2, 2, '#23263a'); box(g, 14, 22, 2, 2, '#23263a'); box(g, 8, 22, 2, 2, '#23263a'); return c; }

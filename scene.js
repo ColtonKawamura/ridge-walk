@@ -277,7 +277,7 @@ function smallDesk(kind) {
   for (let i = 0; i < 4; i++) L(15 + i * 3, 28, 2, 1, W.kbd[0]);
   L(25, 28, 2, 2, W.acc);
   put2(offNotebook(W.nb[0], W.nb[1]), 28, 24, 14, 7);
-  put2(offOcto(), 2, 21, 8, 10);
+  put2(offOctoSmall(), 1, 19, 10, 12);
   return c;
 }
 function chair(c1, c2, c3) { const c = mk(18, 24), g = c.g; box(g, 3, 0, 12, 11, c3); box(g, 4, 0, 10, 10, c1); box(g, 4, 0, 10, 1, c2); box(g, 6, 3, 6, 1, c3); box(g, 6, 6, 6, 1, c3); box(g, 1, 12, 16, 3, c1); box(g, 1, 12, 16, 1, c2); box(g, 1, 15, 16, 1, c3); box(g, 8, 16, 2, 5, '#6a7088'); box(g, 3, 21, 12, 1, '#4a5068'); box(g, 2, 22, 2, 2, '#23263a'); box(g, 14, 22, 2, 2, '#23263a'); box(g, 8, 22, 2, 2, '#23263a'); return c; }
@@ -438,17 +438,43 @@ function maskArt(w, h, inside, c) {
     return null;
   });
 }
-/* the octocat, a little figure on both desks: GitHub */
+/* the octocat: a friendly purple cat-octopus on both desks (GitHub): big cat ears, eyes with pupils,
+   a smile and blush, three curly tentacles and a curled tail */
 function offOcto() {
   const inside = (x, y) => {
-    const xc = x + .5, yc = y + .5, head = Math.hypot(xc - 10, yc - 9.6) < 6.2;
-    const ear = yc >= 2 && yc <= 9 && (Math.abs(xc - 4.4) < (yc - 1.4) * .58 || Math.abs(xc - 15.6) < (yc - 1.4) * .58);
-    let leg = false;
-    if (yc >= 16 && yc <= 27.5) for (let k = 0; k < 5; k++) if (Math.abs(xc - (2.3 + k * 3.85 + Math.sin((yc - 16) * .72 + k * 1.5) * 1.45)) < 1.1) leg = true;
-    return head || ear || leg || (yc >= 13.5 && yc <= 17 && Math.abs(xc - 10) < 6.4);
+    const xc = x + .5, yc = y + .5 - 2;
+    const head = ((xc - 10) / 5.6) ** 2 + ((yc - 8.6) / 4.9) ** 2 < 1;
+    const tri = (a, b, c) => {
+      const s = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+      const d1 = s([xc, yc], a, b), d2 = s([xc, yc], b, c), d3 = s([xc, yc], c, a);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    };
+    const earL = tri([2.4, 5.4], [8.4, 3.2], [3.6, 0.5]), earR = tri([17.6, 5.4], [11.6, 3.2], [16.4, 0.5]);
+    const body = ((xc - 10) / 3.2) ** 2 + ((yc - 14.4) / 3.0) ** 2 < 1;
+    const ds = (ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((xc - ax) * vx + (yc - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(xc - ax - t * vx, yc - ay - t * vy); };
+    const legs = [[[7.8, 16.0], [4.4, 18.2], [2.9, 21.4], [4.5, 23.0], 1.05], [[10.0, 16.8], [10.1, 20.4], [9.5, 22.6], [10.6, 23.2], 1.05], [[12.2, 16.0], [15.6, 18.2], [17.1, 21.4], [15.5, 23.0], 1.05]];
+    let leg = false; for (const [a, b, c, d, r] of legs) if (ds(...a, ...b) < r || ds(...b, ...c) < r || ds(...c, ...d) < r) leg = true;
+    const tail = ds(12.6, 15.2, 15.8, 14.8) < 1.0 || ds(15.8, 14.8, 17.0, 12.2) < 1.0 || ds(17.0, 12.2, 15.4, 11.2) < .95;
+    return head || earL || earR || body || leg || tail;
   };
   const c = maskArt(20, 28, inside, { hi: '#8d7ab5', body: '#4b3868', lo: '#2c1e44', line: '#12091f' });
-  box(c.g, 6, 8, 2, 2, '#f4efff'); box(c.g, 12, 8, 2, 2, '#f4efff');
+  for (const ex of [5, 12]) { box(c.g, ex, 6, 3, 4, '#f4efff'); box(c.g, ex + 1, 7, 1, 2, '#12091f'); }
+  for (const [x, y] of [[8, 10], [9, 11], [10, 11], [11, 10]]) box(c.g, x, y, 1, 1, '#12091f');
+  for (const [x, y] of [[4, 10], [5, 10], [14, 10], [15, 10]]) box(c.g, x, y, 1, 1, '#ac6a86');
+  return c;
+}
+/* the same octocat at trail scale, 10 x 12, for the bench sprite */
+function offOctoSmall() {
+  const c = mk(10, 12), g = c.g;
+  const rows = { 0: [[2, 3], [6, 7]], 1: [[1, 3], [6, 8]], 2: [[1, 8]], 3: [[0, 9]], 4: [[0, 9]], 5: [[0, 9]], 6: [[1, 8]], 7: [[3, 6]], 8: [[3, 6]], 9: [[1, 2], [4, 5], [7, 8]], 10: [[1, 2], [4, 5], [7, 8]], 11: [[1, 2], [4, 5], [7, 8]] };
+  const inside = (x, y) => !!rows[y] && rows[y].some(([a, b]) => x >= a && x <= b);
+  paint(c, (x, y) => {
+    if (inside(x, y)) return hex(!inside(x - 1, y - 1) ? '#8d7ab5' : !inside(x + 1, y + 1) ? '#2c1e44' : '#4b3868');
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) return hex('#12091f');
+    return null;
+  });
+  for (const [ex, pup] of [[2, 3], [6, 6]]) { box(g, ex, 3, 2, 2, '#f4efff'); box(g, pup, 4, 1, 1, '#12091f'); }
+  box(g, 4, 5, 2, 1, '#12091f'); box(g, 1, 5, 1, 1, '#ac6a86'); box(g, 8, 5, 1, 1, '#ac6a86');
   return c;
 }
 /* manila folder with a couple of papers: the projects */
